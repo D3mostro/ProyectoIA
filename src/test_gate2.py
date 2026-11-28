@@ -130,3 +130,36 @@ def test_4b_rechazo_mantiene_la_version(registro_temporal):
     config, _ = proponer_despliegue(app, v2["huella"])
     resolver(app, config, False, v2["huella"])
     assert registro.activa(NOMBRE_PROMPT)["huella"] == v1["huella"]
+
+
+def test_3c_jsonl_versionados_solo_traen_texto_de_preguntas_fijas():
+    """Lo que ya está en GitHub: el texto que queda es de preguntas escritas por nosotros
+    (conversaciones de demo del B23 y preguntas de evaluación), no de un turista."""
+    from agente_con_herramientas import ARCHIVO_TRAZAS, CONVERSACIONES_EJEMPLO
+    from registro_rag import ARCHIVO_REGISTROS, preguntas_de_evaluacion
+
+    fijas = {m for _, m in CONVERSACIONES_EJEMPLO} | preguntas_de_evaluacion()
+    for archivo, campo in ((ARCHIVO_TRAZAS, "entrada"), (ARCHIVO_REGISTROS, "pregunta")):
+        if not archivo.exists():
+            continue
+        for linea in archivo.read_text(encoding="utf-8").splitlines():
+            registro = json.loads(linea)
+            if campo in registro:
+                assert registro[campo] in fijas, f"{archivo.name}: texto libre de un usuario"
+
+
+def test_4c_la_reserva_pasa_por_interrupt_y_solo_true_reserva():
+    """No compensable 4 sobre la acción de mayor riesgo (R4): la reserva (grafo_reserva.py)."""
+    from grafo_reserva import construir_grafo_reserva, resolver_reserva, solicitar_reserva
+
+    hechas = []
+    app = construir_grafo_reserva(lambda *datos: hechas.append(datos) or "ok")
+    config, solicitud = solicitar_reserva(app, "Observatorio Mamalluca", "2026-12-14", 2)
+    assert solicitud["motivo"].startswith("aprobar reserva") and hechas == []
+    with pytest.raises(TypeError):
+        resolver_reserva(app, config, "si", solicitud)
+    resolver_reserva(app, config, False, solicitud)
+    assert hechas == []
+    config, solicitud = solicitar_reserva(app, "Observatorio Mamalluca", "2026-12-14", 2)
+    resolver_reserva(app, config, True, solicitud)
+    assert hechas == [("Observatorio Mamalluca", "2026-12-14", 2)]

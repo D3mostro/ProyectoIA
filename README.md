@@ -76,8 +76,10 @@ Salida esperada del paso 4: la colección usada, el estado (`ok`, `reconoce_limi
 |---|---|---|
 | El pipeline corre de punta a punta | `servicio_rag.py` une índice persistido, recuperación, filtro de inyección, prompt aprobado, modelo y trazas | `test_1_servicio_corre_de_punta_a_punta`, `test_1b_clon_limpio_usa_la_coleccion_del_repo` |
 | Las respuestas citan su fuente | La respuesta termina con `Fuentes: [n] archivo`; si el modelo no cita nada ni reconoce el límite, el estado es `sin_cita` y trae un aviso | `test_2_respuesta_trae_el_nombre_del_archivo`, `test_2b_sin_cita_no_queda_ok` |
-| Logs sin contenido crudo | `logs_rag.jsonl` guarda largo y huella; `registros_latencia_costo.jsonl` guarda texto solo de las preguntas fijas de evaluación; `trazas_agente.jsonl` guarda largo y huella del mensaje del turista | `test_3_trazas_del_servicio_sin_texto_crudo`, `test_3b_registros_versionados_sin_texto_libre` |
-| La supervisión humana funciona | Una versión nueva del prompt solo se activa si una persona aprueba en el `interrupt()` de `grafo_supervision.py` | `test_4_supervision_pausa_y_solo_una_persona_activa`, `test_4b_rechazo_mantiene_la_version` |
+| Logs sin contenido crudo | `logs_rag.jsonl` guarda largo y huella; `registros_latencia_costo.jsonl` guarda texto solo de las preguntas fijas de evaluación; `trazas_agente.jsonl` guarda largo y huella del mensaje del turista (las líneas viejas son las 4 conversaciones de demo del B23) | `test_3_trazas_del_servicio_sin_texto_crudo`, `test_3b_registros_versionados_sin_texto_libre`, `test_3c_jsonl_versionados_solo_traen_texto_de_preguntas_fijas` |
+| La supervisión humana funciona | La acción de mayor riesgo, reservar cupos (R4 de la matriz), pasa por el `interrupt()` de `grafo_reserva.py`: solo se ejecuta si una persona aprueba con `True`. Una versión nueva del prompt solo se activa con el `interrupt()` de `grafo_supervision.py` | `test_4c_la_reserva_pasa_por_interrupt_y_solo_true_reserva`, `test_4_supervision_pausa_y_solo_una_persona_activa`, `test_4b_rechazo_mantiene_la_version` |
+
+El filtro de inyección (`src/seguridad_rag.py`) corre en los tres flujos que llaman al modelo: el servicio (`logging_rag.procesar_consulta`), `recuperacion.responder` y `registro_rag`. La consulta que va al embedding agrega el vocabulario del corpus a palabras de turista ("silla de ruedas" → "movilidad reducida", "perro" → "mascotas"; `recuperacion.consulta_para_buscar`).
 
 Antes de cada push: `python src/preflight.py` (revisa `.gitignore`, el índice, datos personales en los `.jsonl` versionados y la vigencia de las páginas de observatorios). La matriz de riesgos está en [`docs/matriz_riesgos.md`](docs/matriz_riesgos.md) el ensayo real del 27-11-2026 en [`docs/gate2_ensayo.md`](docs/gate2_ensayo.md) y la autoevaluación en [`docs/gate2_autoevaluacion.md`](docs/gate2_autoevaluacion.md).
 
@@ -101,13 +103,14 @@ Desde la raíz del repositorio, con el entorno virtual activo:
 | Chunking de tamaño fijo vs. recursivo, sin llamar a la API (Bloque 24) | `python src/comparar_chunking.py` |
 | Indexa `corpus/` en Chroma (`vectorstore/`) y verifica la reconexión y una búsqueda (Bloque 24); reindexar solo embebe lo nuevo (Bloque 25) | `python src/indexar_corpus.py` |
 | Recuperación con citas y respuesta (Bloque 26) | `python src/recuperacion.py` |
-| Evaluación de la recuperación con k=3 y k=5 (Bloque 27; escribe `resultados_evaluacion.txt`) | `python src/evaluacion_recuperacion.py` |
+| Evaluación de la recuperación con k=3 y k=5 (Bloque 27; escribe `resultados_evaluacion.txt`). Con el corpus turístico usa 20 preguntas de turista/familia | `python src/evaluacion_recuperacion.py -k 3 5` · `--comparar-sinonimos` · `--casos app` |
 | Latencia y costo por etapa del RAG (Bloque 28; escribe `registros_latencia_costo.jsonl`) | `python src/registro_rag.py` |
 | Dataset de ejemplos para personalización, validado sin API (Bloque 29) | `python src/dataset_tuning.py` |
 | Decisión de personalización con puntaje (Bloque 30; ver `docs/decision_personalizacion.md`) | `python src/decision.py` |
 | Muestra de 20 respuestas reales para revisar formato (Bloque 30) y 6 del perfil turista/familia | `python src/muestra_formato.py --revisar` · `--confirmar` · `--confirmar --familia` |
 | Logging con `trace_id`, consumo y filtro de inyección (Bloque 31) | `python src/logging_rag.py --demo` |
 | Registro de versiones del prompt y aprobación humana con `interrupt()` (Bloque 32) | `python src/registro_prompts.py --listar` · `python src/grafo_supervision.py --demo` |
+| Aprobación humana de la reserva con `interrupt()` (Gate 2, sin API) | `python src/grafo_reserva.py` |
 | Matriz de riesgos (Bloque 32; escribe `docs/matriz_riesgos.md`) | `python src/matriz_riesgos.py --exportar` |
 | **Servicio RAG completo (Gate 2)** | `python src/servicio_rag.py "pregunta"` · `--simulado` |
 
@@ -160,6 +163,8 @@ python -m pytest -v
 │   ├── logging_rag.py         # Logging con trace_id y filtro de inyección (Bloque 31)
 │   ├── registro_prompts.py    # Versiones del prompt con huella (Bloque 32)
 │   ├── grafo_supervision.py   # Aprobación humana con interrupt() (Bloque 32)
+│   ├── grafo_reserva.py       # Aprobación humana de la reserva con interrupt() (Gate 2)
+│   ├── seguridad_rag.py       # Filtro de inyección compartido por los 3 flujos (Gate 2)
 │   ├── matriz_riesgos.py      # Matriz de riesgos (Bloque 32)
 │   ├── preflight.py           # Chequeo antes de cada push (Bloques 28 y 32)
 │   ├── servicio_rag.py        # Servicio RAG completo (Gate 2)
@@ -389,7 +394,7 @@ Verificado el 24-10-2026 sobre el clon del repositorio:
 |---|---|---|
 | Gate 1 | Conexión autenticada, JSON validado, banco de prompts, decisión de modelo, README | Entregado (22-10-2026) |
 | Módulo 2 | Cliente modular con reintentos y backoff, costo por operación, pruebas unitarias, pipeline de texto y métricas; agente con herramientas; RAG, logging y gobernanza | Completado |
-| Gate 2 | Servicio RAG único con citas, trazas sin texto crudo, supervisión humana del prompt y matriz de riesgos | Integrado en el código (27-11-2026) |
+| Gate 2 | Servicio RAG único con citas, trazas sin texto crudo, supervisión humana de la reserva y del prompt, y matriz de riesgos | Integrado en el código (27-11-2026) |
 | Gate 3 | Aplicación completa | Planificado |
 
 ## Reglas del programa

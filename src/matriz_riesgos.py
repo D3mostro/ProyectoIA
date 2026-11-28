@@ -103,10 +103,11 @@ mis_riesgos = [
      "evidencia": "test_detecta_pii; test_no_marca_datos_normales; test_jsonl_reales_del_repo_sin_pii; "
                   "test_logs_no_guardan_texto_de_pregunta_ni_respuesta; "
                   "test_3b_registros_versionados_sin_texto_libre; "
-                  "test_gate2_pregunta_libre_no_se_guarda_en_texto",
+                  "test_gate2_pregunta_libre_no_se_guarda_en_texto; "
+                  "test_3c_jsonl_versionados_solo_traen_texto_de_preguntas_fijas",
      "estado": "Integrado en el código (Gate 2). Las líneas viejas de trazas_agente.jsonl siguen "
-               "con texto (sin PII real según preflight). Las respuestas a preguntas de "
-               "evaluación pueden citar contactos del corpus.",
+               "con texto, pero son las 4 conversaciones de demo del B23 (lo verifica un test). "
+               "Las respuestas a preguntas de evaluación pueden citar contactos del corpus.",
      "nota": "Los .jsonl no se sacan del repo: son evidencia de las entregas B23, B28 y B30. "
              "El chequeo no detecta nombres propios: por eso sigue en probabilidad 3"},
     {"id": "R3",
@@ -136,11 +137,16 @@ mis_riesgos = [
      "justificacion": "Es la única acción del sistema con efecto fuera de él; el agente podría "
                       "invocarla sin que el turista lo pida.",
      "mitigacion": "Validación Pydantic antes de pedir aprobación, esperar_aprobacion con "
-                   "timeout = no aprobada y registrar_aprobacion (Bloques 22 y 23)",
-     "supervision": "esperar_aprobacion en reservar_cupo_observatorio (Bloque 23)",
+                   "timeout = no aprobada y registrar_aprobacion con el thread_id (Bloques 22 y 23)",
+     "supervision": "Grafo de LangGraph con interrupt() antes de ejecutar (grafo_reserva.py, Gate 2): "
+                    "solo Command(resume=True) reserva, no se aprueba dos veces ni otra reserva "
+                    "distinta a la revisada; la persona responde por consola (esperar_aprobacion)",
      "evidencia": "test_reserva_pide_aprobacion_y_la_registra; test_aprobacion_por_timeout_devuelve_false; "
-                  "test_reserva_invalida_no_pide_aprobacion",
-     "estado": "Integrado y probado en 2 corridas reales (2026-11-09). Aprobación por consola.",
+                  "test_reserva_invalida_no_pide_aprobacion; test_solo_true_ejecuta; "
+                  "test_no_se_aprueba_dos_veces_ni_otra_reserva; test_la_herramienta_del_agente_pasa_por_el_grafo",
+     "estado": "Integrado (Gate 2, 27-11): la reserva pasa por interrupt(). Probado en 2 corridas "
+               "reales (2026-11-09) con la versión anterior; falta una corrida real con el grafo. "
+               "InMemorySaver: una reserva pendiente se pierde al cerrar (queda no aprobada).",
      "nota": "Es la acción de mayor riesgo del sistema. Conectada a un sistema real de "
              "reservas sube a impacto 5 (2x5 = 10, ALTO); la aprobación humana ya está"},
     {"id": "R5",
@@ -152,12 +158,17 @@ mis_riesgos = [
                       "sin revisión línea por línea.",
      "mitigacion": "Detector sobre texto normalizado + etiquetas <contexto> + "
                    "systemInstruction aparte (Bloque 31), hoy en los tres flujos por el prompt "
-                   "activo (Bloque 32); el filtro de chunks solo corre en procesar_consulta",
+                   "activo (Bloque 32); desde el Gate 2 el filtro de pregunta y de chunks "
+                   "(seguridad_rag.py) corre en los tres: procesar_consulta, responder y registro_rag",
      "supervision": "Revisar los eventos documento_descartado_por_inyeccion de "
                     "logs_rag.jsonl después de cada descarga nueva",
      "evidencia": "test_detector_no_se_esquiva_con_tildes_ni_invisibles_ni_etiquetas; "
-                  "test_escanear_coleccion_del_corpus_del_repo_sin_falsos_positivos",
-     "estado": "Filtro de chunks pendiente en responder() y registro_rag."},
+                  "test_escanear_coleccion_del_corpus_del_repo_sin_falsos_positivos; "
+                  "test_gate2_responder_bloquea_la_pregunta_sin_gastar_embedding_ni_modelo; "
+                  "test_gate2_recuperar_saca_los_chunks_con_instrucciones; "
+                  "test_gate2_registro_bloquea_inyeccion_sin_gastar_api",
+     "estado": "Integrado en los tres flujos (Gate 2, 27-11). 0 falsos positivos en los 4003 "
+               "chunks del corpus turístico."},
     {"id": "R6",
      "riesgo": "Cuota de Gemini agotada (error 429) porque las dos carpetas del proyecto "
                "usan la misma clave",
@@ -189,13 +200,20 @@ mis_riesgos = [
      "impacto": 2,       # no inventa: el turista se queda sin respuesta
      "justificacion": "Medido: 5 de 20 en la muestra del B30 después de ampliar el corpus "
                       "(2 temas faltan, 1 por k=3, 2 el modelo no infiere).",
-     "mitigacion": "Corpus ampliado con descargar_wikipedia.py (Bloque 30) y evaluación de "
-                   "k=3 contra k=5 (Bloque 27)",
+     "mitigacion": "Corpus ampliado con descargar_wikipedia.py (Bloque 30), evaluación de "
+                   "k=3 contra k=5 (Bloque 27) y, desde el Gate 2, sinónimos de turista en la "
+                   "consulta (recuperacion.consulta_para_buscar) y 20 preguntas de turista "
+                   "etiquetadas (evaluacion_recuperacion.CASOS_TURISTA)",
      "supervision": "",
-     "evidencia": "muestra_formato_b30.jsonl; test_trade_off_de_k_y_f1_maximo_en_k3",
+     "evidencia": "muestra_formato_b30.jsonl; test_trade_off_de_k_y_f1_maximo_en_k3; "
+                  "test_gate2_casos_turista_cubren_los_cuatro_grupos; "
+                  "test_gate2_consulta_agrega_el_vocabulario_del_corpus",
      "estado": "Medido de nuevo el 27-11 con el corpus limpio (3948 chunks): 5 de 20 con k=3 y "
                "también con k=5, así que k se queda en 3. Perfil familia (muestra_familia.jsonl): "
-               "2 de 6; 'silla de ruedas' no recupera las fichas que dicen 'movilidad reducida'."},
+               "2 de 6; 'silla de ruedas' no recupera las fichas que dicen 'movilidad reducida'. "
+               "Recuperación con 20 preguntas de turista: recall@3 0,49 el 27-11; 0,82 (MRR 0,68) el "
+               "28-11 con el nombre del lugar en los chunks de observatorios. Fallan 2 parafraseadas. "
+               "Los sinónimos no mostraron efecto. Falta repetir la muestra de 20 respuestas."},
     {"id": "R9",
      "riesgo": "El enrutador elige mal la intención con mensajes distintos a las 4 consultas "
                "ya probadas",

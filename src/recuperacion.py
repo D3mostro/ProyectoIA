@@ -10,6 +10,8 @@ Diferencias con el código de la página (fallos verificados con embeddings fals
 - No pide borrar `vectorstore/` ni reindexar: el índice ya tiene "fuente" e ids por chunk.
 - El regex de citas también reconoce "[1, 2]", no solo "[1][2]".
 - Agrega `responder()`: llama al modelo y separa citas válidas de las inventadas.
+- Gate 2 (27-11): filtro de inyección en la pregunta y en los chunks (antes solo lo tenía
+  `logging_rag`) y sinónimos de turista en la consulta del embedding (`consulta_para_buscar`).
 - Bloque 32: el prompt sale de `registro_prompts.prompt_activo()` (la versión aprobada con
   `grafo_supervision.py`), no de una constante. `PROMPT_TEMPLATE` queda como el texto de la
   versión 1 que se registró.
@@ -21,13 +23,12 @@ import re
 from dotenv import load_dotenv
 
 from registro_prompts import prompt_activo
+from seguridad_rag import detectar_inyeccion, separar_documentos_sospechosos
 from indexar_corpus import (
-    CARPETA_VECTORSTORE,
-    COLECCION,
     MODELO_EMBEDDINGS,
     con_reintentos,
-    conectar,
     describir_error_api,
+    elegir_coleccion,
 )
 
 K_POR_DEFECTO = 3  # la página recomienda empezar con 3 o 4 y ajustar con la métrica del B27
@@ -42,6 +43,29 @@ PATRON_PREGUNTA_OFERENTES = re.compile(
     r"caba[ñn]a|domo|idioma|ingl[eé]s|regi[oó]n|comuna|cerca de|recomi[eé]nd|precio|cu[aá]nto cuesta",
     re.IGNORECASE,
 )
+# 27-11: el turista no usa las palabras del corpus. "Silla de ruedas" no recuperaba las fichas que
+# dicen "movilidad reducida" (muestra de familia: 2 de 6 sin contexto). Solo se agrega texto a la
+# consulta que va al embedding; el prompt y el tope de fichas siguen usando la pregunta original.
+SINONIMOS = (
+    (re.compile(r"silla(?:s)? de ruedas|discapacidad|rampa", re.IGNORECASE),
+     "infraestructura para personas con movilidad reducida"),
+    (re.compile(r"\bperr[oa]s?\b|\bgat[oa]s?\b", re.IGNORECASE), "permiten mascotas"),
+    (re.compile(r"\bhij[oa]s?\b|guagua|beb[eé]s?\b", re.IGNORECASE), "niños"),
+    (re.compile(r"dormir|hosped|alojar", re.IGNORECASE), "alojamiento"),
+)
+
+
+def consulta_para_buscar(pregunta, sinonimos=SINONIMOS):
+    """La pregunta más el vocabulario del corpus que le corresponde, para el embedding.
+
+    "¿Puedo ir en silla de ruedas?" -> "¿Puedo ir en silla de ruedas? (infraestructura para
+    personas con movilidad reducida)". No repite un término que la pregunta ya trae.
+    """
+    pregunta = pregunta or ""
+    extras = [t for patron, t in sinonimos if patron.search(pregunta) and t.lower() not in pregunta.lower()]
+    return f"{pregunta} ({'; '.join(extras)})" if extras else pregunta
+
+
 MAX_OFERENTES_SIN_INTENCION = 1  # 1 y no 0: la ficha a veces sí responde (27-11, "mejor momento")
 FACTOR_CANDIDATOS = 4  # se piden k*4 candidatos para poder saltar fichas; es búsqueda local, sin cuota
 
@@ -63,6 +87,10 @@ PATRON_CITA = re.compile(r"\[(\d+(?:\s*,\s*\d+)*)\]")
 
 class SinContexto(RuntimeError):
     """La recuperación no trajo chunks: índice vacío, colección equivocada o carpeta equivocada."""
+
+
+class ConsultaBloqueada(ValueError):
+    """La pregunta trae instrucciones para cambiar el comportamiento del modelo (filtro del B31)."""
 
 
 def formatear_contexto(chunks_recuperados):
@@ -101,13 +129,20 @@ def recuperar(vectorstore, pregunta, k=K_POR_DEFECTO):
     """Los k chunks más parecidos (1 embedding de la pregunta, con reintentos ante 429).
 
     Pide k*FACTOR_CANDIDATOS a Chroma (local, sin cuota) y se queda con k vía `seleccionar_chunks`.
+    Gate 2 (27-11): el mismo filtro de inyección que `logging_rag.procesar_consulta`. Una pregunta
+    con instrucciones se rechaza antes de gastar el embedding, y los chunks que traen instrucciones
+    se sacan de los candidatos antes de elegir los k (así siguen llegando k si hay de dónde).
     """
     if not pregunta or not pregunta.strip():
         raise ValueError("La pregunta no puede estar vacía.")
     if k < 1:
         raise ValueError(f"k debe ser al menos 1 (recibido: {k}).")
+    if detectar_inyeccion(pregunta):
+        raise ConsultaBloqueada("No se procesa la consulta: trae instrucciones para cambiar el comportamiento del modelo.")
     retriever = vectorstore.as_retriever(search_kwargs={"k": k * FACTOR_CANDIDATOS})
-    chunks = seleccionar_chunks(con_reintentos(lambda: retriever.invoke(pregunta)), pregunta, k)
+    consulta = consulta_para_buscar(pregunta)
+    candidatos, _descartados = separar_documentos_sospechosos(con_reintentos(lambda: retriever.invoke(consulta)))
+    chunks = seleccionar_chunks(candidatos, pregunta, k)
     if not chunks:
         raise SinContexto(
             "La recuperación no trajo ningún chunk. Revisa que la colección y la carpeta del "
@@ -187,9 +222,9 @@ def inspeccionar_chunks(vectorstore, limite=None):
     return sorted(filas)
 
 
-PREGUNTAS_DE_PRUEBA = [
-    "¿Qué pasa si nadie aprueba mi reserva del observatorio a tiempo?",
-    "¿Cómo afecta la fase lunar a la observación del cielo?",
+PREGUNTAS_DE_PRUEBA = [  # 27-11: de turista/familia (antes eran sobre la app)
+    "¿Desde qué edad se recomienda el tour en familia de Cancana?",
+    "¿Hay algún observatorio en Pisco Elqui al que se pueda ir en silla de ruedas?",
     "¿Cuál es la capital de Australia?",  # el corpus no la responde: el modelo debe admitirlo
 ]
 
@@ -197,7 +232,8 @@ PREGUNTAS_DE_PRUEBA = [
 def leer_argumentos(argv=None):
     parser = argparse.ArgumentParser(description="Recupera contexto y responde citando la fuente.")
     parser.add_argument("preguntas", nargs="*", help="preguntas (por defecto, las 3 de prueba)")
-    parser.add_argument("--coleccion", default=COLECCION)
+    parser.add_argument("--coleccion", default=None,
+                        help="por defecto, astroturismo_real si tiene chunks; si no, astroturismo")
     parser.add_argument("-k", type=int, default=K_POR_DEFECTO)
     parser.add_argument("--solo-prompt", action="store_true", help="arma el prompt sin llamar al modelo")
     parser.add_argument("--inventario", action="store_true", help="lista los chunks del índice (sin API)")
@@ -215,11 +251,8 @@ if __name__ == "__main__":
     if not os.environ.get("GEMINI_API_KEY"):
         raise SystemExit('Falta GEMINI_API_KEY. Defínela en tu archivo ".env" y vuelve a ejecutar.')
 
-    vectorstore = conectar(GoogleGenerativeAIEmbeddings(model=MODELO_EMBEDDINGS), CARPETA_VECTORSTORE, args.coleccion)
-    total = vectorstore._collection.count()
-    print(f"Colección '{args.coleccion}': {total} chunks")
-    if total == 0:
-        raise SystemExit("La colección está vacía: ejecuta primero src/indexar_corpus.py.")
+    vectorstore, nombre = elegir_coleccion(GoogleGenerativeAIEmbeddings(model=MODELO_EMBEDDINGS), pedida=args.coleccion)
+    print(f"Colección '{nombre}': {vectorstore._collection.count()} chunks")
 
     if args.inventario:
         for chunk_id, fuente, resumen in inspeccionar_chunks(vectorstore):

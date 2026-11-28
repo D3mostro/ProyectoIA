@@ -21,7 +21,7 @@ El método se corrió sobre los dos casos candidatos del proyecto: el **asistent
 | `problema_de_formato_o_tono` | False | False | Asistente: muestra de 20 respuestas reales (`muestra_formato_b30.jsonl`, 23-11-2026, k = 3, colección `astroturismo_real`), revisada con `src/muestra_formato.py` y además a mano: 0 fallos de 20 (umbral: 3). Las 20 terminaron con `STOP`, ninguna salió cortada y hubo 0 citas inventadas. Las 12 que responden traen cita válida y las 8 restantes dicen que el contexto no alcanza. Enrutador: en `trazas_agente.jsonl` hay 16 turnos (4 consultas × 4 corridas) y los 16 eligen la herramienta correcta. |
 | `dataset_grande_y_de_calidad` | False | False | `src/dataset_tuning.py` tiene 15 ejemplos etiquetados (5 intenciones × 3), menos de los 200 del umbral. |
 | `presupuesto_limitado_o_iterar_rapido` | True | True | Sin Google Cloud puedo costear **0 entrenamientos**: la Gemini API con API key no ofrece modelos con tuning (documentación oficial, verificado en el Bloque 29), y la única vía, Vertex AI, exige un proyecto de Google Cloud con facturación, que descarté. |
-| `necesita_multiples_variantes` | False | False | Un solo asistente, en español, con el mismo comportamiento para turistas, guías y operadores. |
+| `necesita_multiples_variantes` | False | False | Un solo asistente, en español, con el mismo comportamiento para todos. Desde el 27-11-2026 el usuario objetivo es uno solo, el turista o la familia (ver la actualización al final), así que la respuesta se refuerza. |
 
 ### Verificación de la pregunta 1 con fuentes oficiales (23-11-2026)
 
@@ -88,3 +88,15 @@ Por qué descarto PEFT y fine-tuning aunque el Bloque 29 dejó preparado el data
 - **Una respuesta se contradice.** En "¿Por qué el norte de Chile es bueno para observar estrellas?" el modelo dice que el contexto no alcanza y después responde con citas válidas. Cumple los 4 criterios, pero es un caso a vigilar.
 - **La muestra del enrutador es chica.** Los 16 turnos son 4 consultas distintas repetidas 4 veces. Demuestran consistencia, pero no cobertura de las 5 intenciones con mensajes variados.
 - **El método solo tiene tres opciones (RAG, fine-tuning completo y PEFT).** Le faltan "no personalizar" y "prompt con ejemplos o salida estructurada", que en este proyecto son las respuestas más probables para el enrutador.
+
+## Actualización del 27-11-2026 (Gate 2)
+
+La decisión no cambia: **RAG, sin PEFT**. Cambiaron tres datos de entrada y los registro para que este documento no quede desactualizado:
+
+- **Usuario objetivo:** desde el 27-11 hay un solo perfil, el **turista o la familia** que planifica una salida de astroturismo (decisión de German). Los guías y operadores quedan fuera. La pregunta `necesita_multiples_variantes` sigue en False, ahora con más razón.
+- **Corpus:** la colección `astroturismo_real` tiene hoy **3948 chunks de 174 archivos .txt** (antes 2374 de 46), después de agregar las 96 fichas de oferentes de la Fundación Cielos de Chile y 15 documentos convertidos, y de limpiar los chunks basura (`src/limpieza_corpus.py`: de 4865 a 3948).
+- **Cobertura medida el 27-11:**
+  - en la muestra de 20 del B30, 5 respuestas dicen que el contexto no alcanza, con k = 3 y también con k = 5, así que k se queda en 3;
+  - en 6 preguntas de familia (`muestra_familia.jsonl`) son 2 de 6;
+  - una de esas falla por vocabulario: "silla de ruedas" no recupera las fichas que dicen "movilidad reducida". Se corrige en el RAG, con sinónimos en la consulta (`recuperacion.consulta_para_buscar`), y no entrenando el modelo. Eso apoya la decisión.
+- **Recuperación medida (27-11, 20 preguntas de turista etiquetadas, `evaluacion_recuperacion.CASOS_TURISTA`):** con k = 3 da recall 0,49, precisión 0,22 y MRR 0,42; con k = 5, recall 0,54. En 7 de las 9 preguntas que fallan, el chunk correcto no nombra el lugar: el nombre del observatorio queda solo en el primer chunk de su página. Los sinónimos no cambiaron ningún resultado. El 28-11, con el nombre y la comuna antepuestos a esos chunks (`indexar_corpus.ENCABEZADOS`, 312 chunks), el recall subió a 0,82 y el MRR a 0,68: las 9 preguntas directas encuentran su chunk. La mejora salió de cómo se parte e indexa el texto, sin entrenar el modelo, y eso confirma la decisión.

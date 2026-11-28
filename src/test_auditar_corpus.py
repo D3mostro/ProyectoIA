@@ -47,7 +47,7 @@ def test_texto_roto_y_duplicado_exacto_son_error(tmp_path):
 
 
 def test_pii_es_aviso_y_se_muestra_enmascarada(tmp_path):
-    escribir(tmp_path, "c.txt", ENCABEZADO + CUERPO + " Escribe a reservas@observatorio.cl o al +56 9 5755 5679.")
+    escribir(tmp_path, "c.txt", ENCABEZADO + CUERPO + " Escribe a reservas@observatorio.cl o al +56 9 3333 4444.")
     hallazgos = ac.auditar(tmp_path)
     texto = " ".join(mensajes(hallazgos, "c.txt"))
     assert not ac.hay_errores(hallazgos)

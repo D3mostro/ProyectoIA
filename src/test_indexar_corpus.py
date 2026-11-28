@@ -262,3 +262,25 @@ def test_indexar_salta_chunks_ya_guardados_y_reembebe_los_cambiados(tmp_path):
     assert cuenta.textos == 1
     assert vs.get(ids=[ids[0]])["documents"] == [cambiado.page_content]
     assert vs._collection.count() == len(chunks)
+
+
+# ---- 27-11: encabezado con el nombre del lugar en los chunks de páginas de observatorios ----
+
+def test_encabezado_nombra_el_lugar_en_cada_chunk_sin_cambiar_ids():
+    from indexar_corpus import chunks_de_documento
+
+    texto = "Observatorio Cancana\n\n" + "Valores Adultos: $20.000. Reserva con 48 horas. " * 20
+    sin, ids_sin = chunks_de_documento("originales/otra_carpeta/cancana.txt", texto, limpiar=False)
+    con, ids_con = chunks_de_documento("originales/observatorios_turisticos/cancana.txt", texto, limpiar=False)
+    assert len(con) == len(sin) > 1
+    assert all(c.page_content.startswith("[Observatorio Cancana, Paihuano (Valle del Elqui)] ") for c in con)
+    assert [c.page_content.split("] ", 1)[1] for c in con] == [s.page_content for s in sin]
+    assert [i.split("/")[-1] for i in ids_con] == [i.split("/")[-1] for i in ids_sin]
+
+
+def test_encabezado_no_toca_otros_archivos():
+    from indexar_corpus import encabezado_de
+
+    assert encabezado_de("observatorios_turisticos/space_san_pedro.txt").endswith("San Pedro de Atacama")
+    assert encabezado_de("wikipedia_es/Vicuña_(Chile).txt") is None
+    assert encabezado_de("fase_lunar.md") is None

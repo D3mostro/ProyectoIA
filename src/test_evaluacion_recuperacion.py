@@ -20,6 +20,7 @@ from evaluacion_recuperacion import (
     resolver_relevantes,
 )
 from indexar_corpus import conectar, indexar, partir_en_chunks
+from recuperacion import FACTOR_CANDIDATOS
 
 EMBEDDINGS = DeterministicFakeEmbedding(size=16)  # sin llamadas a Gemini
 
@@ -123,7 +124,7 @@ def test_un_solo_retrieval_por_pregunta_aunque_se_comparen_varios_k(vectorstore,
 
     monkeypatch.setattr(vectorstore, "as_retriever", contar)
     evaluar(vectorstore, CASOS_EVALUACION, ks=[3, 5, 1])
-    assert llamadas == [5]  # un retriever con el k mayor, no uno por k
+    assert llamadas == [5 * FACTOR_CANDIDATOS]  # un retriever con el k mayor (y candidatos para el tope), no uno por k
 
 
 def test_retrieval_de_top_k_es_prefijo_del_top_k_mayor(vectorstore):
@@ -209,3 +210,92 @@ def test_clave_invalida_marca_los_dos_chunks_que_la_responden(vectorstore):
 
 def test_precision_puede_superar_un_tercio_con_varios_relevantes():
     assert precision_at_k(["a", "b", "x"], {"a", "b"}) == pytest.approx(2 / 3)
+
+
+# --- Gate 2 (27-11): casos de turista sobre el corpus turístico ---
+
+import os  # noqa: E402
+from pathlib import Path  # noqa: E402
+
+import evaluacion_recuperacion as er  # noqa: E402
+from auditar_corpus import CARPETA_CORPUS as CORPUS_TURISTICO  # noqa: E402
+
+# En la nube el corpus está en otra carpeta: CORPUS_TURISTICO=... pytest
+CARPETA_TURISTICA = Path(os.environ.get("CORPUS_TURISTICO", CORPUS_TURISTICO))
+
+
+class IndiceSinEmbeddings:
+    """Solo lo que usa resolver_relevantes: get() con ids, textos y metadata. Sin API."""
+
+    def __init__(self, chunks, ids):
+        self._datos = {"ids": ids, "documents": [c.page_content for c in chunks],
+                       "metadatas": [c.metadata for c in chunks]}
+
+    def get(self, **_):
+        return self._datos
+
+
+@pytest.mark.skipif(not CARPETA_TURISTICA.is_dir(), reason="el corpus turístico no viene en el repo")
+def test_gate2_casos_turista_calzan_con_el_corpus_turistico():
+    chunks, ids = partir_en_chunks(CARPETA_TURISTICA, "*.txt")
+    relevantes = er.resolver_relevantes(IndiceSinEmbeddings(chunks, ids), er.CASOS_TURISTA)
+    for caso, rel in zip(er.CASOS_TURISTA, relevantes):
+        if caso["evidencias"]:
+            assert 1 <= len(rel) <= 3, caso["pregunta"]  # etiquetas precisas, no medio corpus
+        else:
+            assert rel == set()
+
+
+def test_gate2_casos_turista_cubren_los_cuatro_grupos():
+    grupos = [er.grupo(c) for c in er.CASOS_TURISTA]
+    assert len(er.CASOS_TURISTA) >= 15
+    assert {"directa", "parafraseada", "amplia", "sin_respuesta"} <= set(grupos)
+    preguntas = [c["pregunta"] for c in er.CASOS_TURISTA]
+    assert len(set(preguntas)) == len(preguntas)
+
+
+def test_gate2_fuente_calza_con_y_sin_carpeta_raiz():
+    assert er.fuente_calza("observatorios_turisticos/cancana.txt", "observatorios_turisticos/cancana.txt")
+    assert er.fuente_calza("originales/observatorios_turisticos/cancana.txt", "observatorios_turisticos/cancana.txt")
+    assert not er.fuente_calza("originales/observatorios_turisticos/otra_cancana.txt", "cancana.txt")
+    assert not er.fuente_calza(None, "cancana.txt")
+
+
+def test_gate2_casos_segun_coleccion():
+    assert er.casos_para("astroturismo_real") == ("turista", er.CASOS_TURISTA)
+    assert er.casos_para("astroturismo") == ("app", CASOS_EVALUACION)
+    assert er.casos_para("astroturismo", "turista")[0] == "turista"
+
+
+def test_gate2_evaluar_usa_sinonimos_y_tope_de_oferentes(vectorstore, monkeypatch):
+    consultas, selecciones = [], []
+    original_retriever, original_sel = vectorstore.as_retriever, er.seleccionar_chunks
+
+    def retriever_que_anota(**kwargs):
+        r = original_retriever(**kwargs)
+
+        class Envoltura:
+            def invoke(self, consulta):
+                consultas.append(consulta)
+                return r.invoke(consulta)
+        return Envoltura()
+
+    def seleccion_que_anota(candidatos, pregunta, k):
+        selecciones.append(pregunta)
+        return original_sel(candidatos, pregunta, k)
+
+    monkeypatch.setattr(vectorstore, "as_retriever", retriever_que_anota)
+    monkeypatch.setattr(er, "seleccionar_chunks", seleccion_que_anota)
+    caso = [{"pregunta": "¿Puedo ir en silla de ruedas a la reserva?",
+             "evidencias": [("reserva_observatorio.md", "entre 1 y 20 personas")]}]
+    er.evaluar(vectorstore, caso, ks=[3])
+    er.evaluar(vectorstore, caso, ks=[3], sinonimos=False)
+    assert "movilidad reducida" in consultas[0] and consultas[1] == caso[0]["pregunta"]
+    assert selecciones == [caso[0]["pregunta"]] * 2  # el tope decide con la pregunta original
+
+
+def test_gate2_cli_sinonimos():
+    assert er.configuraciones(leer_argumentos([])) == [True]
+    assert er.configuraciones(leer_argumentos(["--sin-sinonimos"])) == [False]
+    assert er.configuraciones(leer_argumentos(["--comparar-sinonimos"])) == [False, True]
+    assert leer_argumentos([]).coleccion is None and leer_argumentos(["--casos", "app"]).casos == "app"

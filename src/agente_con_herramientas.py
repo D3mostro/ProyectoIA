@@ -25,6 +25,7 @@ from skyfield.api import Loader
 
 from consumir_gemini import MODELO
 from enrutamiento import procesar_consulta_segura
+from grafo_reserva import construir_grafo_reserva, resolver_reserva, solicitar_reserva
 
 URL_OPEN_METEO = "https://api.open-meteo.com/v1/forecast"
 CARPETA_EFEMERIDES = Path(__file__).resolve().parent.parent / "data"
@@ -184,11 +185,12 @@ def esperar_aprobacion(mensaje, tiempo_limite_segundos=None):
         return False
 
 
-def registrar_aprobacion(herramienta, argumentos, aprobado):
+def registrar_aprobacion(herramienta, argumentos, aprobado, thread_id=None):
     registro_aprobaciones.append({
         "herramienta": herramienta,
         "argumentos": argumentos,
         "aprobado": aprobado,
+        "thread_id": thread_id,  # Gate 2: el hilo del grafo_reserva donde quedó la decisión
         "momento": datetime.now(timezone.utc).isoformat(),  # UTC, igual que la traza, para poder cruzarlas
     })
 
@@ -226,20 +228,33 @@ def avisar_datos_invalidos(error):
     return f"Datos de reserva no válidos, no se pidió aprobación: {detalle}."
 
 
+def ejecutar_reserva(observatorio, fecha, personas):
+    # Simulada: no hay sistema de reservas real detrás; aquí iría la llamada al observatorio.
+    return f"{AVISO_SIMULADA}aprobada, {personas} cupos en {observatorio} para el {fecha}."
+
+
+# Gate 2 (27-11): la reserva pasa por un grafo de LangGraph con interrupt() (grafo_reserva.py).
+# ejecutar_reserva solo corre si el grafo se reanuda con Command(resume=True).
+GRAFO_RESERVAS = construir_grafo_reserva(ejecutar_reserva)
+
+
 @tool(args_schema=ArgumentosReserva)
 def reservar_cupo_observatorio(observatorio: str, fecha: str, personas: int) -> str:
     """Reserva cupos para una visita guiada a un observatorio turístico de Chile en
     una fecha AAAA-MM-DD. Usar SOLO cuando el usuario pide reservar de forma explícita.
     Acción de riesgo alto: requiere aprobación humana antes de ejecutarse."""
     argumentos = {"observatorio": observatorio, "fecha": fecha, "personas": personas}
+    config, solicitud = solicitar_reserva(GRAFO_RESERVAS, observatorio, fecha, personas)
     aprobado = esperar_aprobacion(
-        f"El agente quiere reservar {personas} cupos en {observatorio} para el {fecha}. ¿Aprobar? (s/n): "
+        f"El agente quiere reservar {solicitud['personas']} cupos en {solicitud['observatorio']} "
+        f"para el {solicitud['fecha']}. ¿Aprobar? (s/n): "
     )
-    registrar_aprobacion("reservar_cupo_observatorio", argumentos, aprobado)
-    if not aprobado:
+    resultado = resolver_reserva(GRAFO_RESERVAS, config, aprobado is True, solicitud)
+    registrar_aprobacion("reservar_cupo_observatorio", argumentos, resultado["aprobado"],
+                         config["configurable"]["thread_id"])
+    if not resultado["aprobado"]:
         return f"{AVISO_SIMULADA}no aprobada por el supervisor humano."
-    # Simulada: no hay sistema de reservas real detrás; aquí iría la llamada al observatorio.
-    return f"{AVISO_SIMULADA}aprobada, {personas} cupos en {observatorio} para el {fecha}."
+    return resultado["resultado"]
 
 
 # El esquema falla antes de entrar a la función: sin esto el ValidationError tumbaría al AgentExecutor.

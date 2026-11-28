@@ -32,17 +32,48 @@ PATRON_COLECCION = re.compile(r"^[a-zA-Z0-9][a-zA-Z0-9._-]{1,510}[a-zA-Z0-9]$")
 PATRON_RETRY = re.compile(r"retry_delay\s*\{\s*seconds:\s*(\d+)|retryDelay['\"]?\s*:\s*['\"]?(\d+)")
 
 
+# 27-11 (medición B27 sobre el corpus turístico): en 7 de las 9 preguntas que fallaron, el chunk
+# correcto no nombra el lugar ("Valores Adultos: $20.000..." es de Cancana, pero no lo dice). Con
+# chunks de 300 caracteres el nombre queda solo en el primero. Se antepone el nombre y la comuna
+# a cada chunk de las páginas de observatorios (las fichas de oferentes ya traen sus campos).
+# Cambia el texto de 332 chunks: reindexar vuelve a calcular esos embeddings y nada más.
+ENCABEZADOS = {
+    "observatorios_turisticos/alarkapin.txt": "Observatorio Alarkapin, San Pedro de Atacama",
+    "observatorios_turisticos/alfa_aldea.txt": "Observatorio Alfa Aldea, Vicuña",
+    "observatorios_turisticos/cancana.txt": "Observatorio Cancana, Paihuano (Valle del Elqui)",
+    "observatorios_turisticos/cruz_del_sur_combarbala.txt": "Observatorio Cruz del Sur, Combarbalá",
+    "observatorios_turisticos/elqui_domos.txt": "Elqui Domos, Pisco Elqui (Valle del Elqui)",
+    "observatorios_turisticos/mamalluca_municipal_vicuna.txt": "Observatorio Mamalluca, Vicuña",
+    "observatorios_turisticos/omega_astronomico_mamalluca.txt": "Omega Astronómico (Mamalluca), Vicuña",
+    "observatorios_turisticos/space_san_pedro.txt": "Observatorio SPACE, San Pedro de Atacama",
+}
+
+
+def encabezado_de(nombre_archivo):
+    """El encabezado del archivo, si tiene. Calza por el final de la ruta ("originales/..." en el PC)."""
+    for sufijo, encabezado in ENCABEZADOS.items():
+        if nombre_archivo == sufijo or nombre_archivo.endswith("/" + sufijo):
+            return encabezado
+    return None
+
+
 def chunks_de_documento(nombre_archivo, texto, limpiar=True, descartes=None):
     """Chunks de un archivo, con metadata "fuente" e ids deterministas "<ruta sin extensión>-<i>".
 
     Con `limpiar`, quita después de numerar los chunks basura (limpieza_corpus.py): los que quedan
     conservan su id y su texto, así reindexar solo borra y no gasta embeddings.
+    Si el archivo está en ENCABEZADOS, cada chunk empieza con "[nombre, comuna] " (después de la
+    limpieza, para que la limpieza decida igual que antes).
     """
     partes = SPLITTER.create_documents([texto], metadatas=[{"fuente": nombre_archivo}])
     base = Path(nombre_archivo).with_suffix("").as_posix()
     ids = [f"{base}-{j}" for j in range(len(partes))]
     if limpiar:
         partes, ids = filtrar_chunks(partes, ids, texto, nombre_archivo, descartes)
+    encabezado = encabezado_de(nombre_archivo)
+    if encabezado:
+        for parte in partes:
+            parte.page_content = f"[{encabezado}] {parte.page_content}"
     return partes, ids
 
 

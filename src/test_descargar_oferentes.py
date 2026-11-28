@@ -8,9 +8,9 @@ REGISTRO = {
     "Región": "Tarapacá", "Comuna": "Pica ", "Dirección": "Bajo Miraflores, Sitio g8",
     "Servicios_ofrecidos": "Observación con telescopios, Astrofotografía",
     "Temporada_de_funcionamiento": "Operativo todo el año", "Permiten_mascotas": "Sí",
-    "Reestricciones": "N/A", "Procedimiento_para_agendar": "Escribir a reservas@canopus.cl o al +56 9 5755 5679",
+    "Reestricciones": "N/A", "Procedimiento_para_agendar": "Escribir a reservas@ejemplo.cl o al +56 9 3333 4444",
     "Página_web": "https://www.canopus.cl/redes/index.php?fbclid=AbC123https://www.canopus.cl/redes/index.php?fbclid=AbC123",
-    "Número_celular": "+56957555679", "Correo": "canopusdetarapaca@gmail.com", "Instagram": "@canopus",
+    "Número_celular": "+56933334444", "Correo": "canopus.prueba@ejemplo.cl", "Instagram": "@canopus",
 }
 
 
@@ -42,8 +42,8 @@ class SesionFalsa:
 
 def test_documento_no_trae_celular_ni_correo():
     doc = do.armar_documento(REGISTRO, "2026-06-25", hoy=do.date(2026, 11, 26))
-    assert "57555679" not in doc and "5755 5679" not in doc
-    assert "@gmail.com" not in doc and "reservas@canopus.cl" not in doc
+    assert "33334444" not in doc and "3333 4444" not in doc
+    assert "@ejemplo.cl" not in doc
     assert "[dato de contacto omitido]" in doc
     for patron in do.PATRONES_PII.values():
         assert not patron.search(doc)

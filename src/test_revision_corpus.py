@@ -65,7 +65,7 @@ def test_sin_carpeta_no_falla(tmp_path):
     ("escribe a ana.perez@example.com", "correo"),
     ("mi rut es 12.345.678-9", "rut"),
     ("rut 12345678-K", "rut"),
-    ("llámame al +56 9 9579 7816", "celular"),
+    ("llámame al +56 9 1111 2222", "celular"),
     ("o al 912345678", "celular"),
 ])
 def test_detecta_pii(tmp_path, texto, tipo):

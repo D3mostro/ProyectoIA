@@ -22,6 +22,9 @@ Diferencias con el código de la página y de la profesora (fallos verificados):
   de embeddings.
 - Bloque 30: cada línea guarda también `finish_reason` y `partes_texto`, y la respuesta se arma
   con todas las partes de texto (antes solo con la primera, y una respuesta quedó cortada).
+- Gate 2 (27-11): mismo filtro de inyección que el servicio (pregunta y chunks, riesgo R5),
+  sinónimos de turista en el embedding, colección turística por defecto y preguntas por defecto
+  de turista (antes eran sobre la app).
 """
 import argparse
 import json
@@ -45,26 +48,35 @@ from consumir_gemini import (
     partes_de_texto,
 )
 from indexar_corpus import (
-    CARPETA_VECTORSTORE,
     COLECCION,
     MODELO_EMBEDDINGS,
     RAIZ,
     SPLITTER,
     con_reintentos,
-    conectar,
     describir_error_api,
+    elegir_coleccion,
 )
-from recuperacion import FACTOR_CANDIDATOS, SinContexto, formatear_contexto, seleccionar_chunks, validar_citas
+from recuperacion import (
+    FACTOR_CANDIDATOS,
+    ConsultaBloqueada,
+    SinContexto,
+    consulta_para_buscar,
+    formatear_contexto,
+    seleccionar_chunks,
+    validar_citas,
+)
+from seguridad_rag import detectar_inyeccion, separar_documentos_sospechosos
 from registro_prompts import prompt_activo
 
 ARCHIVO_REGISTROS = RAIZ / "registros_latencia_costo.jsonl"
 KS_POR_DEFECTO = (3, 6)
 
-# Tres preguntas del conjunto del B27, de distinto largo y tipo (directa, parafraseada, amplia).
+# Tres preguntas de turista del B27 (CASOS_TURISTA), de distinto largo y tipo (directa,
+# parafraseada, amplia). Hasta el 27-11 eran preguntas sobre la app.
 PREGUNTAS_POR_DEFECTO = [
-    "¿Qué responde la API cuando se pasa el límite de peticiones?",
-    "¿Conviene salir a mirar galaxias cuando la luna está redonda?",
-    "¿Qué modelo usa la aplicación y cuánto cuesta cada consulta?",
+    "¿Desde qué edad se recomienda el tour en familia de Cancana?",
+    "¿Hay algún observatorio en Pisco Elqui al que se pueda ir en silla de ruedas?",
+    "¿Qué tengo que saber para ir en familia a Cancana: edad, precio, reserva y abrigo?",
 ]
 
 
@@ -151,8 +163,12 @@ def registrar_pregunta(
         "modelo": modelo,
         "tipo": tipo,
     }
+    if detectar_inyeccion(pregunta):  # Gate 2: no se gasta el embedding ni la generación
+        bloqueo = ConsultaBloqueada("trae instrucciones para cambiar el comportamiento del modelo")
+        return [_registro_error(base, k, "filtro_inyeccion", bloqueo) for k in ks]
+    consulta = consulta_para_buscar(pregunta)
     try:
-        vector, info_embed = con_cronometro(reintentar_embed, lambda: embeddings.embed_query(pregunta))
+        vector, info_embed = con_cronometro(reintentar_embed, lambda: embeddings.embed_query(consulta))
     except Exception as error:
         return [_registro_error(base, k, "embed_query", error) for k in ks]
 
@@ -170,6 +186,7 @@ def _registrar_k(pregunta, vector, info_embed, k, vectorstore, base, enviar, mod
     try:
         with medir(tiempos, "busqueda_vectorial"):
             candidatos = vectorstore.similarity_search_by_vector(vector, k=k * FACTOR_CANDIDATOS)
+            candidatos, descartados = separar_documentos_sospechosos(candidatos)  # Gate 2, R5
             chunks = seleccionar_chunks(candidatos, pregunta, k)  # tope de fichas de oferentes
         if not chunks:
             raise SinContexto("La búsqueda no trajo chunks: revisa colección y carpeta del índice.")
@@ -213,6 +230,7 @@ def _registrar_k(pregunta, vector, info_embed, k, vectorstore, base, enviar, mod
         "citas": citas,
         "citas_validas": validas,
         "citas_inventadas": inventadas,
+        "chunks_descartados_inyeccion": len(descartados),
     }
 
 
@@ -238,9 +256,9 @@ def preguntas_de_evaluacion():
     Solo de estas se guarda el texto en los .jsonl versionados: son nuestras, no de un usuario.
     """
     from casos_evaluacion import CASOS_EVALUACION as CASOS_B30, PREGUNTAS_FAMILIA
-    from evaluacion_recuperacion import CASOS_EVALUACION as CASOS_B27
+    from evaluacion_recuperacion import CASOS_EVALUACION as CASOS_B27, CASOS_TURISTA
 
-    return ({c["consulta"] for c in CASOS_B30} | {c["pregunta"] for c in CASOS_B27}
+    return ({c["consulta"] for c in CASOS_B30} | {c["pregunta"] for c in CASOS_B27 + CASOS_TURISTA}
             | set(PREGUNTAS_FAMILIA) | set(PREGUNTAS_POR_DEFECTO))
 
 
@@ -337,9 +355,10 @@ def formatear_resumen(resumen):
 
 def leer_argumentos(argv=None):
     parser = argparse.ArgumentParser(description="Registra latencia y costo del flujo RAG completo.")
-    parser.add_argument("preguntas", nargs="*", help="preguntas (por defecto, 3 del conjunto del B27)")
+    parser.add_argument("preguntas", nargs="*", help="preguntas (por defecto, 3 de turista del B27)")
     parser.add_argument("-k", type=int, nargs="+", default=list(KS_POR_DEFECTO), help="uno o más k, ej. -k 3 6")
-    parser.add_argument("--coleccion", default=COLECCION)
+    parser.add_argument("--coleccion", default=None,
+                        help="por defecto, astroturismo_real si tiene chunks; si no, astroturismo")
     parser.add_argument("--tipo", default="real", choices=["real", "prueba"],
                         help='marca cada línea; el resumen solo usa "real"')
     parser.add_argument("--resumen", action="store_true", help="resume el .jsonl sin llamar a la API")
@@ -362,17 +381,15 @@ if __name__ == "__main__":
         raise SystemExit('Falta GEMINI_API_KEY. Defínela en tu archivo ".env" y vuelve a ejecutar.')
 
     embeddings = GoogleGenerativeAIEmbeddings(model=MODELO_EMBEDDINGS)
-    vectorstore = conectar(embeddings, CARPETA_VECTORSTORE, args.coleccion)
+    vectorstore, coleccion = elegir_coleccion(embeddings, pedida=args.coleccion)
     total = vectorstore._collection.count()
-    if total == 0:
-        raise SystemExit(f"La colección '{args.coleccion}' está vacía: ejecuta primero src/indexar_corpus.py.")
 
     preguntas = args.preguntas or PREGUNTAS_POR_DEFECTO
-    print(f"Colección '{args.coleccion}': {total} chunks. Gasto: {len(preguntas)} embeddings "
+    print(f"Colección '{coleccion}': {total} chunks. Gasto: {len(preguntas)} embeddings "
           f"+ {len(preguntas) * len(args.k)} llamadas a {MODELO}.")
 
     for pregunta in preguntas:
-        for registro in registrar_pregunta(pregunta, vectorstore, embeddings, args.k, args.coleccion, args.tipo):
+        for registro in registrar_pregunta(pregunta, vectorstore, embeddings, args.k, coleccion, args.tipo):
             guardar_registro(registro)
             if registro.get("error"):
                 print(f"k={registro['k']} | ERROR en {registro['etapa_error']}: {registro['error']} | {pregunta}")
