@@ -144,7 +144,7 @@ def resolver(app, config, aprobar, huella_revisada):
 def demo():
     with tempfile.TemporaryDirectory() as carpeta:
         registro = RegistroDePrompts(Path(carpeta) / "registro_demo.json")
-        v1, v2 = registrar_actuales(registro)
+        v1, v2, *_ = registrar_actuales(registro)
         registro.activar(NOMBRE_PROMPT, v1["huella"], "German", "estado inicial (Bloque 26)")
         app = construir_grafo(registro)
 

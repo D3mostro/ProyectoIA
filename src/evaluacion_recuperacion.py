@@ -148,8 +148,13 @@ CASOS_TURISTA = [
     # Parafraseadas: el turista no usa las palabras del corpus (aquí miden los sinónimos).
     {"pregunta": "¿Mi hijo de 3 años paga entrada en Cancana?", "parafrasis": True,
      "evidencias": [(OBS + "cancana.txt", "Menores de 5, acompañados: gratis")]},
+    # 28-11: re-etiquetada. Las fuentes se contradicen: Sernatur (2019) dice "no llevar mascotas" y
+    # la ficha de Cielos de Chile (actualizada 2026-07-01) dice "Permiten mascotas: Sí". Una buena
+    # respuesta muestra las dos con su fecha, así que las dos son relevantes.
     {"pregunta": "¿Puedo llevar a mi perro a la visita del observatorio de Combarbalá?", "parafrasis": True,
-     "evidencias": [(CONV + "sernatur_coquimbo_astroturismo_2019.txt", "no llevar mascotas ni")]},
+     "amplia": True,
+     "evidencias": [(CONV + "sernatur_coquimbo_astroturismo_2019.txt", "no llevar mascotas ni"),
+                    (OFER + "052_Observatorio_Cruz_del_Sur.txt", "Permiten mascotas: Sí")]},
     {"pregunta": "¿Hay algún observatorio en Pisco Elqui al que se pueda ir en silla de ruedas?",
      "parafrasis": True,
      "evidencias": [(OFER + "042_Observatorio_Migrantes.txt", "Si rampas de acceso")]},

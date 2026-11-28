@@ -36,7 +36,7 @@ PATRON_RETRY = re.compile(r"retry_delay\s*\{\s*seconds:\s*(\d+)|retryDelay['\"]?
 # correcto no nombra el lugar ("Valores Adultos: $20.000..." es de Cancana, pero no lo dice). Con
 # chunks de 300 caracteres el nombre queda solo en el primero. Se antepone el nombre y la comuna
 # a cada chunk de las páginas de observatorios (las fichas de oferentes ya traen sus campos).
-# Cambia el texto de 332 chunks: reindexar vuelve a calcular esos embeddings y nada más.
+# Cambia el texto de 312 chunks: reindexar vuelve a calcular esos embeddings y nada más.
 ENCABEZADOS = {
     "observatorios_turisticos/alarkapin.txt": "Observatorio Alarkapin, San Pedro de Atacama",
     "observatorios_turisticos/alfa_aldea.txt": "Observatorio Alfa Aldea, Vicuña",
@@ -49,11 +49,27 @@ ENCABEZADOS = {
 }
 
 
-def encabezado_de(nombre_archivo):
-    """El encabezado del archivo, si tiene. Calza por el final de la ruta ("originales/..." en el PC)."""
+# 28-11: lo mismo pasa con las fichas de oferentes. "Permiten mascotas: Sí" no dice de quién es
+# (la pregunta del perro en Combarbalá trajo fichas de Ovalle y Providencia), y el modelo tampoco
+# puede nombrar el tour. El encabezado sale de la propia ficha: "Título:" y "Comuna:".
+CARPETA_OFERENTES = "oferentes_cielos_chile/"
+PATRON_TITULO_FICHA = re.compile(r"^Título: (.+?)(?: \(oferente de astroturismo\))?\s*$", re.MULTILINE)
+PATRON_COMUNA_FICHA = re.compile(r"^Comuna: (.+?)\s*$", re.MULTILINE)
+
+
+def encabezado_de(nombre_archivo, texto=""):
+    """El encabezado del archivo, si tiene. Calza por el final de la ruta ("originales/..." en el PC).
+
+    Páginas de observatorios: el de ENCABEZADOS. Fichas de oferentes: "nombre, comuna" leídos de
+    la ficha. Cualquier otro archivo: None.
+    """
     for sufijo, encabezado in ENCABEZADOS.items():
         if nombre_archivo == sufijo or nombre_archivo.endswith("/" + sufijo):
             return encabezado
+    if nombre_archivo.startswith(CARPETA_OFERENTES) or f"/{CARPETA_OFERENTES}" in nombre_archivo:
+        titulo, comuna = PATRON_TITULO_FICHA.search(texto), PATRON_COMUNA_FICHA.search(texto)
+        if titulo:
+            return titulo.group(1) + (f", {comuna.group(1)}" if comuna else "")
     return None
 
 
@@ -70,10 +86,11 @@ def chunks_de_documento(nombre_archivo, texto, limpiar=True, descartes=None):
     ids = [f"{base}-{j}" for j in range(len(partes))]
     if limpiar:
         partes, ids = filtrar_chunks(partes, ids, texto, nombre_archivo, descartes)
-    encabezado = encabezado_de(nombre_archivo)
+    encabezado = encabezado_de(nombre_archivo, texto)
     if encabezado:
         for parte in partes:
-            parte.page_content = f"[{encabezado}] {parte.page_content}"
+            if not parte.page_content.startswith(("Título:", f"[{encabezado}]")):  # el 1.º ya lo nombra
+                parte.page_content = f"[{encabezado}] {parte.page_content}"
     return partes, ids
 
 

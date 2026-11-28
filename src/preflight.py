@@ -9,6 +9,8 @@ Diferencias con el `preflight_check` de la página (fallos verificados):
 - Usa rutas absolutas desde la raíz del proyecto: funciona sin importar desde dónde se ejecute.
 - Bloque 32 (matriz de riesgos): falla si los .txt de observatorios llevan más de 30 días sin
   revisión humana, o si un .jsonl versionado tiene correo, RUT o celular (src/revision_corpus.py).
+- 28-11: sin --coleccion revisa la misma colección que elige el servicio (astroturismo_real si
+  tiene chunks; si no, astroturismo). Antes revisaba siempre "astroturismo", los .md de la app.
 """
 import argparse
 import json
@@ -16,7 +18,7 @@ from pathlib import Path
 
 import chromadb
 
-from indexar_corpus import CARPETA_VECTORSTORE, COLECCION, RAIZ
+from indexar_corpus import CARPETA_VECTORSTORE, COLECCIONES_PREFERIDAS, RAIZ
 from revision_corpus import problema_vigencia, problemas_pii
 
 ARCHIVO_REGISTROS = RAIZ / "registros_latencia_costo.jsonl"
@@ -57,9 +59,24 @@ def validar_jsonl(ruta):
     return malas
 
 
-def preflight_check(raiz=RAIZ, carpeta=CARPETA_VECTORSTORE, coleccion=COLECCION, registros=ARCHIVO_REGISTROS,
+def coleccion_del_servicio(carpeta=CARPETA_VECTORSTORE):
+    """La colección que usaría servicio_rag (la primera de COLECCIONES_PREFERIDAS con chunks), o None.
+
+    Igual que indexar_corpus.elegir_coleccion, pero sin embeddings: cuenta con chromadb.
+    """
+    if not Path(carpeta).is_dir():
+        return None
+    for nombre in COLECCIONES_PREFERIDAS:
+        if contar_chunks(carpeta, nombre):
+            return nombre
+    return None
+
+
+def preflight_check(raiz=RAIZ, carpeta=CARPETA_VECTORSTORE, coleccion=None, registros=ARCHIVO_REGISTROS,
                     observatorios=None, hoy=None):
     """Devuelve la lista de problemas encontrados (vacía si todo está en orden).
+
+    `coleccion`: None revisa la que elige el servicio (`coleccion_del_servicio`).
 
     `observatorios`: carpeta de los .txt de observatorios; por defecto, la del corpus real al
     lado de la carpeta del curso. Si no existe (clon limpio), no se revisa la vigencia.
@@ -85,6 +102,10 @@ def preflight_check(raiz=RAIZ, carpeta=CARPETA_VECTORSTORE, coleccion=COLECCION,
 
     if not carpeta.is_dir():
         problemas.append(f"{carpeta} no existe: ¿corriste la indexación (src/indexar_corpus.py)?")
+    elif coleccion is None:
+        if coleccion_del_servicio(carpeta) is None:
+            problemas.append(f"ninguna de las colecciones {', '.join(COLECCIONES_PREFERIDAS)} tiene "
+                             f"chunks en {carpeta}: corre src/indexar_corpus.py")
     else:
         total = contar_chunks(carpeta, coleccion)
         if total is None:
@@ -105,13 +126,15 @@ def preflight_check(raiz=RAIZ, carpeta=CARPETA_VECTORSTORE, coleccion=COLECCION,
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Chequeo previo del flujo RAG (sin API).")
-    parser.add_argument("--coleccion", default=COLECCION)
+    parser.add_argument("--coleccion", default=None,
+                        help="por defecto, la que usa el servicio (astroturismo_real si tiene chunks)")
     args = parser.parse_args()
 
     problemas = preflight_check(coleccion=args.coleccion)
+    revisada = args.coleccion or coleccion_del_servicio()
     if problemas:
         print("Preflight con problemas:")
         for problema in problemas:
             print(" -", problema)
         raise SystemExit(1)
-    print(f"Preflight OK: índice con la colección '{args.coleccion}', ignorado en Git, y registros válidos.")
+    print(f"Preflight OK: índice con la colección '{revisada}', ignorado en Git, y registros válidos.")

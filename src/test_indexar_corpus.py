@@ -284,3 +284,16 @@ def test_encabezado_no_toca_otros_archivos():
     assert encabezado_de("observatorios_turisticos/space_san_pedro.txt").endswith("San Pedro de Atacama")
     assert encabezado_de("wikipedia_es/Vicuña_(Chile).txt") is None
     assert encabezado_de("fase_lunar.md") is None
+
+
+def test_encabezado_de_ficha_de_oferente_sale_de_la_ficha():
+    from indexar_corpus import chunks_de_documento, encabezado_de
+
+    ficha = ("Título: Observatorio Cruz del Sur (oferente de astroturismo)\nFuente: x\n\n"
+             "Región: Coquimbo\nComuna: Combarbalá\n" + "Telescopios: Sí, 4\nPermiten mascotas: Sí\n" * 15)
+    nombre = "originales/oferentes_cielos_chile/052_Observatorio_Cruz_del_Sur.txt"
+    assert encabezado_de(nombre, ficha) == "Observatorio Cruz del Sur, Combarbalá"
+    assert encabezado_de(nombre, "sin título") is None
+    chunks, _ = chunks_de_documento(nombre, ficha, limpiar=False)
+    assert chunks[0].page_content.startswith("Título:")  # el primero ya lo nombra: no se repite
+    assert all(c.page_content.startswith("[Observatorio Cruz del Sur, Combarbalá] ") for c in chunks[1:])

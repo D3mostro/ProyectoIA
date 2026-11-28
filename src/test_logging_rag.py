@@ -97,7 +97,9 @@ def test_plantilla_tiene_las_etiquetas_que_la_pagina_perdio():
 
 def test_construir_peticion_separa_roles():
     _, body, citas = lr.construir_peticion(PREGUNTA, [LIMPIO])
-    assert body["systemInstruction"]["parts"][0]["text"] == lr.PROMPT_SISTEMA
+    # La versión activa (B31 o la que se apruebe después), no una constante: ver registro_prompts.
+    sistema = body["systemInstruction"]["parts"][0]["text"]
+    assert sistema == lr.prompt_activo().sistema and sistema.startswith(lr.PROMPT_SISTEMA)
     usuario = body["contents"][0]["parts"][0]["text"]
     assert "<contexto>\n[1] Con luna llena" in usuario and lr.PROMPT_SISTEMA not in usuario
     assert citas == {1: "fase_lunar.md"}

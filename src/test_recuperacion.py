@@ -202,6 +202,7 @@ from recuperacion import ConsultaBloqueada, consulta_para_buscar  # noqa: E402
     ("¿Puedo llevar a mi perro?", "permiten mascotas"),
     ("¿Mis hijos pagan entrada?", "niños"),
     ("¿Dónde puedo dormir cerca de Vicuña?", "alojamiento"),
+    ("¿Vale la pena ir cuando la luna está redonda?", "luna llena"),
 ])
 def test_gate2_consulta_agrega_el_vocabulario_del_corpus(pregunta, termino):
     consulta = consulta_para_buscar(pregunta)

@@ -109,7 +109,7 @@ def test_3b_registros_versionados_sin_texto_libre(tmp_path):
 @pytest.fixture
 def registro_temporal(tmp_path):
     registro = RegistroDePrompts(tmp_path / "registro.json")
-    v1, v2 = registrar_actuales(registro)
+    v1, v2, *_ = registrar_actuales(registro)
     registro.activar(NOMBRE_PROMPT, v1["huella"], "German", "estado inicial")
     return registro, v1, v2
 

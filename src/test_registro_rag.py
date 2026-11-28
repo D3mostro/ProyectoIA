@@ -292,3 +292,21 @@ def test_gate2_registro_embebe_la_consulta_con_sinonimos(vectorstore):
     assert "movilidad reducida" in vistas[0]
     assert registro["pregunta"] == "¿Puedo ir en silla de ruedas?"  # se guarda la pregunta original
     assert registro["chunks_descartados_inyeccion"] == 0
+
+
+# ---- 28-11: el preflight revisa la colección que usa el servicio ----
+
+def test_preflight_sin_coleccion_revisa_la_del_servicio(tmp_path):
+    from preflight import coleccion_del_servicio
+
+    (tmp_path / ".gitignore").write_text(".env\nvectorstore/\n", encoding="utf-8")
+    carpeta = tmp_path / "vectorstore"
+    assert coleccion_del_servicio(carpeta) is None
+    problemas = preflight_check(tmp_path, carpeta, None, tmp_path / "r.jsonl")
+    assert any("no existe" in p for p in problemas)  # sin índice
+    chunks, ids = partir_en_chunks()
+    indexar(chunks, ids, EMBEDDINGS, carpeta)  # solo "astroturismo", como un clon limpio
+    assert coleccion_del_servicio(carpeta) == "astroturismo"
+    indexar(chunks[:2], ids[:2], EMBEDDINGS, carpeta, "astroturismo_real")
+    assert coleccion_del_servicio(carpeta) == "astroturismo_real"  # la primera de las preferidas
+    assert preflight_check(tmp_path, carpeta, None, tmp_path / "r.jsonl") == []
