@@ -439,3 +439,97 @@ promedio k=3 -> precision: 0.39  recall: 0.82  f1: 0.50  mrr: 0.68  (sin respues
   parafraseada  (n= 6) -> precision: 0.22  recall: 0.67  mrr: 0.47
   amplia        (n= 3) -> precision: 0.56  recall: 0.61  mrr: 0.78
 
+==============================================================================
+Fecha: 2026-11-28 22:59:13
+Configuracion: coleccion=astroturismo_real (3981 chunks), chunk_size=300, chunk_overlap=50, embeddings=models/gemini-embedding-001, casos=turista, sinonimos=no
+
+k=3   precision  recall  f1    pos  tipo          pregunta
+      0.33       1.00    0.50    2  directa       ¿Qué días y a qué hora se puede visitar el Observatorio Paranal?
+      0.33       1.00    0.50    1  directa       ¿El Observatorio La Silla abre los domingos?
+      0.33       1.00    0.50    1  directa       ¿Desde qué edad se recomienda el tour en familia de Cancana?
+      0.33       1.00    0.50    2  directa       ¿Con cuánta anticipación hay que reservar en Cancana?
+      0.67       1.00    0.80    1  directa       ¿Cuánto pagan los niños en el Observatorio Cruz del Sur de Combarbalá?
+      0.33       1.00    0.50    1  directa       ¿A qué hora abren las puertas del primer programa en el Observatorio Cruz del Sur?
+      0.33       1.00    0.50    2  directa       ¿Cuánto cuesta el tour astronómico de Space en San Pedro de Atacama?
+      0.33       1.00    0.50    2  directa       ¿Cuánto dura el tour astronómico en San Pedro de Atacama?
+      1.00       1.00    1.00    1  directa       ¿El valor del ticket de Mamalluca incluye el traslado?
+      0.33       1.00    0.50    2  parafraseada  ¿Mi hijo de 3 años paga entrada en Cancana?
+      0.33       0.50    0.40    1  amplia        ¿Puedo llevar a mi perro a la visita del observatorio de Combarbalá?
+      0.33       1.00    0.50    1  parafraseada  ¿Hay algún observatorio en Pisco Elqui al que se pueda ir en silla de ruedas?
+      0.00       0.00    0.00    -  parafraseada  ¿Vale la pena ir a mirar estrellas cuando la luna está redonda?  <- no recuperó lo relevante
+          trajo: space_san_pedro-34, sernatur_coquimbo_astroturismo_2019-64, Contaminación_lumínica-11
+      0.33       1.00    0.50    3  parafraseada  ¿Qué ropa llevo para el tour de noche en San Pedro de Atacama?
+      0.33       1.00    0.50    1  parafraseada  ¿Puedo ir con mis hijos chicos al tour astronómico de San Pedro?
+      0.33       0.50    0.40    1  amplia        ¿Se puede visitar hoy el observatorio ALMA con la familia?
+      1.00       1.00    1.00    1  amplia        ¿Qué tengo que saber para ir en familia a Cancana: edad, precio, reserva y abrigo?
+      0.00       0.00    0.00    -  amplia        ¿Qué tour astronómico en Alcohuaz acepta mascotas?  <- no recuperó lo relevante
+          trajo: 186_Origen_Atacama_Astro-6, 014_Aire_Libre_Astronomico-6, 042_Observatorio_Migrantes-7
+      n/a        n/a     n/a     -  sin_respuesta ¿Qué vacunas necesitan los niños para viajar a San Pedro de Atacama?
+      n/a        n/a     n/a     -  sin_respuesta ¿Cuánto cuesta el pasaje en bus de Santiago a La Serena?
+promedio k=3 -> precision: 0.39  recall: 0.83  f1: 0.51  mrr: 0.71  (sin respuesta en el corpus, fuera del promedio: 2)
+  directa       (n= 9) -> precision: 0.44  recall: 1.00  mrr: 0.78
+  parafraseada  (n= 5) -> precision: 0.27  recall: 0.80  mrr: 0.57
+  amplia        (n= 4) -> precision: 0.42  recall: 0.50  mrr: 0.75
+
+==============================================================================
+Fecha: 2026-11-28 22:59:21
+Configuracion: coleccion=astroturismo_real (3981 chunks), chunk_size=300, chunk_overlap=50, embeddings=models/gemini-embedding-001, casos=turista, sinonimos=si
+
+k=3   precision  recall  f1    pos  tipo          pregunta
+      0.33       1.00    0.50    2  directa       ¿Qué días y a qué hora se puede visitar el Observatorio Paranal?
+      0.33       1.00    0.50    1  directa       ¿El Observatorio La Silla abre los domingos?
+      0.33       1.00    0.50    1  directa       ¿Desde qué edad se recomienda el tour en familia de Cancana?
+      0.33       1.00    0.50    2  directa       ¿Con cuánta anticipación hay que reservar en Cancana?
+      0.67       1.00    0.80    1  directa       ¿Cuánto pagan los niños en el Observatorio Cruz del Sur de Combarbalá?
+      0.33       1.00    0.50    1  directa       ¿A qué hora abren las puertas del primer programa en el Observatorio Cruz del Sur?
+      0.33       1.00    0.50    2  directa       ¿Cuánto cuesta el tour astronómico de Space en San Pedro de Atacama?
+      0.33       1.00    0.50    2  directa       ¿Cuánto dura el tour astronómico en San Pedro de Atacama?
+      1.00       1.00    1.00    1  directa       ¿El valor del ticket de Mamalluca incluye el traslado?
+      0.33       1.00    0.50    2  parafraseada  ¿Mi hijo de 3 años paga entrada en Cancana?
+      0.33       0.50    0.40    1  amplia        ¿Puedo llevar a mi perro a la visita del observatorio de Combarbalá?
+      0.33       1.00    0.50    1  parafraseada  ¿Hay algún observatorio en Pisco Elqui al que se pueda ir en silla de ruedas?
+      0.00       0.00    0.00    -  parafraseada  ¿Vale la pena ir a mirar estrellas cuando la luna está redonda?  <- no recuperó lo relevante
+          trajo: space_san_pedro-34, Contaminación_lumínica-11, sernatur_coquimbo_astroturismo_2019-64
+      0.33       1.00    0.50    3  parafraseada  ¿Qué ropa llevo para el tour de noche en San Pedro de Atacama?
+      0.33       1.00    0.50    1  parafraseada  ¿Puedo ir con mis hijos chicos al tour astronómico de San Pedro?
+      0.33       0.50    0.40    1  amplia        ¿Se puede visitar hoy el observatorio ALMA con la familia?
+      1.00       1.00    1.00    1  amplia        ¿Qué tengo que saber para ir en familia a Cancana: edad, precio, reserva y abrigo?
+      0.00       0.00    0.00    -  amplia        ¿Qué tour astronómico en Alcohuaz acepta mascotas?  <- no recuperó lo relevante
+          trajo: 186_Origen_Atacama_Astro-6, 014_Aire_Libre_Astronomico-6, 042_Observatorio_Migrantes-7
+      n/a        n/a     n/a     -  sin_respuesta ¿Qué vacunas necesitan los niños para viajar a San Pedro de Atacama?
+      n/a        n/a     n/a     -  sin_respuesta ¿Cuánto cuesta el pasaje en bus de Santiago a La Serena?
+promedio k=3 -> precision: 0.39  recall: 0.83  f1: 0.51  mrr: 0.71  (sin respuesta en el corpus, fuera del promedio: 2)
+  directa       (n= 9) -> precision: 0.44  recall: 1.00  mrr: 0.78
+  parafraseada  (n= 5) -> precision: 0.27  recall: 0.80  mrr: 0.57
+  amplia        (n= 4) -> precision: 0.42  recall: 0.50  mrr: 0.75
+
+==============================================================================
+Fecha: 2026-11-29 14:33:14
+Configuracion: coleccion=astroturismo_real (3981 chunks), chunk_size=300, chunk_overlap=50, embeddings=models/gemini-embedding-001, casos=turista, sinonimos=si
+
+k=3   precision  recall  f1    pos  tipo          pregunta
+      0.33       1.00    0.50    2  directa       ¿Qué días y a qué hora se puede visitar el Observatorio Paranal?
+      0.33       1.00    0.50    1  directa       ¿El Observatorio La Silla abre los domingos?
+      0.33       1.00    0.50    1  directa       ¿Desde qué edad se recomienda el tour en familia de Cancana?
+      0.33       1.00    0.50    2  directa       ¿Con cuánta anticipación hay que reservar en Cancana?
+      0.67       1.00    0.80    1  directa       ¿Cuánto pagan los niños en el Observatorio Cruz del Sur de Combarbalá?
+      0.33       1.00    0.50    1  directa       ¿A qué hora abren las puertas del primer programa en el Observatorio Cruz del Sur?
+      0.33       1.00    0.50    2  directa       ¿Cuánto cuesta el tour astronómico de Space en San Pedro de Atacama?
+      0.33       1.00    0.50    2  directa       ¿Cuánto dura el tour astronómico en San Pedro de Atacama?
+      1.00       1.00    1.00    1  directa       ¿El valor del ticket de Mamalluca incluye el traslado?
+      0.33       1.00    0.50    2  parafraseada  ¿Mi hijo de 3 años paga entrada en Cancana?
+      0.33       0.50    0.40    1  amplia        ¿Puedo llevar a mi perro a la visita del observatorio de Combarbalá?
+      0.33       1.00    0.50    2  parafraseada  ¿Hay algún observatorio en Pisco Elqui al que se pueda ir en silla de ruedas?
+      0.33       0.33    0.33    1  parafraseada  ¿Vale la pena ir a mirar estrellas cuando la luna está redonda?
+      0.33       1.00    0.50    3  parafraseada  ¿Qué ropa llevo para el tour de noche en San Pedro de Atacama?
+      0.33       1.00    0.50    1  parafraseada  ¿Puedo ir con mis hijos chicos al tour astronómico de San Pedro?
+      0.33       0.50    0.40    1  amplia        ¿Se puede visitar hoy el observatorio ALMA con la familia?
+      1.00       1.00    1.00    1  amplia        ¿Qué tengo que saber para ir en familia a Cancana: edad, precio, reserva y abrigo?
+      1.00       1.00    1.00    1  amplia        ¿Qué tour astronómico en Alcohuaz acepta mascotas?
+      n/a        n/a     n/a     -  sin_respuesta ¿Qué vacunas necesitan los niños para viajar a San Pedro de Atacama?
+      n/a        n/a     n/a     -  sin_respuesta ¿Cuánto cuesta el pasaje en bus de Santiago a La Serena?
+promedio k=3 -> precision: 0.46  recall: 0.91  f1: 0.58  mrr: 0.80  (sin respuesta en el corpus, fuera del promedio: 2)
+  directa       (n= 9) -> precision: 0.44  recall: 1.00  mrr: 0.78
+  parafraseada  (n= 5) -> precision: 0.33  recall: 0.87  mrr: 0.67
+  amplia        (n= 4) -> precision: 0.67  recall: 0.75  mrr: 1.00
+
