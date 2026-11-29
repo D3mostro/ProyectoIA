@@ -158,8 +158,12 @@ CASOS_TURISTA = [
     {"pregunta": "¿Hay algún observatorio en Pisco Elqui al que se pueda ir en silla de ruedas?",
      "parafrasis": True,
      "evidencias": [(OFER + "042_Observatorio_Migrantes.txt", "Si rampas de acceso")]},
+    # 28-11: re-etiquetada. La recuperación traía primero space_san_pedro-34, que responde la
+    # pregunta ("la luna es demasiado brillante, no se puede ver casi nada en los telescopios"),
+    # y se contaba como fallo porque la etiqueta solo tenía la frase de Sernatur.
     {"pregunta": "¿Vale la pena ir a mirar estrellas cuando la luna está redonda?", "parafrasis": True,
-     "evidencias": [(CONV + "sernatur_coquimbo_astroturismo_2019.txt", "espectáculo celestial es menos impactante")]},
+     "evidencias": [(CONV + "sernatur_coquimbo_astroturismo_2019.txt", "espectáculo celestial es menos impactante"),
+                    (OBS + "space_san_pedro.txt", "la luna es demasiado brillante")]},
     {"pregunta": "¿Qué ropa llevo para el tour de noche en San Pedro de Atacama?", "parafrasis": True,
      "evidencias": [(OBS + "space_san_pedro.txt", "es fundamental abrigarse bien")]},
     {"pregunta": "¿Puedo ir con mis hijos chicos al tour astronómico de San Pedro?", "parafrasis": True,

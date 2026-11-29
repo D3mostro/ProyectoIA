@@ -297,3 +297,21 @@ def test_encabezado_de_ficha_de_oferente_sale_de_la_ficha():
     chunks, _ = chunks_de_documento(nombre, ficha, limpiar=False)
     assert chunks[0].page_content.startswith("Título:")  # el primero ya lo nombra: no se repite
     assert all(c.page_content.startswith("[Observatorio Cruz del Sur, Combarbalá] ") for c in chunks[1:])
+
+
+@pytest.mark.parametrize("direccion, esperado", [
+    ("Camino Principal de Alcohuaz s/n", "Nomade, Paihuano, Camino Principal de Alcohuaz"),
+    ("O'Higgins s/n, Pisco Elqui", "Nomade, Paihuano, O'Higgins, Pisco Elqui"),
+    ("Paihuano", "Nomade, Paihuano"),  # no repite la comuna
+    ("s/n", "Nomade, Paihuano"),
+    ("Oficina atención Caracoles 360, San Pedro de Atacama Dirección comercial: Baquedano 50, Antofagasta",
+     "Nomade, Paihuano, Oficina atención Caracoles 360, San Pedro de Atacama"),
+])
+def test_encabezado_de_ficha_agrega_la_direccion_corta(direccion, esperado):
+    """28-11: la localidad (Alcohuaz, Pisco Elqui) está en la dirección, no en la comuna."""
+    from indexar_corpus import LARGO_MAX_DIRECCION, encabezado_de
+
+    ficha = f"Título: Nomade (oferente de astroturismo)\nComuna: Paihuano\nDirección: {direccion}\n"
+    encabezado = encabezado_de("originales/oferentes_cielos_chile/044_Nomade.txt", ficha)
+    assert encabezado == esperado
+    assert len(encabezado) <= len("Nomade, Paihuano, ") + LARGO_MAX_DIRECCION

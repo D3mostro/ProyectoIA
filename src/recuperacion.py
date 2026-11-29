@@ -52,9 +52,6 @@ SINONIMOS = (
     (re.compile(r"\bperr[oa]s?\b|\bgat[oa]s?\b", re.IGNORECASE), "permiten mascotas"),
     (re.compile(r"\bhij[oa]s?\b|guagua|beb[eé]s?\b", re.IGNORECASE), "niños"),
     (re.compile(r"dormir|hosped|alojar", re.IGNORECASE), "alojamiento"),
-    # 28-11: forma coloquial de decir luna llena. Ojo: salió de una pregunta de CASOS_TURISTA que
-    # fallaba, así que su efecto en esa pregunta no prueba que generalice.
-    (re.compile(r"luna\s+(?:est[aá]\s+)?(?:redonda|completa|entera)", re.IGNORECASE), "luna llena"),
 )
 
 

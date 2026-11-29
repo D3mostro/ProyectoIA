@@ -212,8 +212,10 @@ mis_riesgos = [
                "también con k=5, así que k se queda en 3. Perfil familia (muestra_familia.jsonl): "
                "2 de 6; 'silla de ruedas' no recupera las fichas que dicen 'movilidad reducida'. "
                "Recuperación con 20 preguntas de turista: recall@3 0,49 el 27-11; 0,82 (MRR 0,68) el "
-               "28-11 con el nombre del lugar en los chunks de observatorios. Fallan 2 parafraseadas. "
-               "Los sinónimos no mostraron efecto. Falta repetir la muestra de 20 respuestas."},
+               "28-11 con el nombre del lugar en los chunks de observatorios; 0,91 (MRR 0,80) el "
+               "29-11 con nombre, comuna y dirección en las fichas de oferentes (2 etiquetas "
+               "corregidas tras ver los resultados). Los sinónimos no mostraron efecto en dos "
+               "mediciones. Falta repetir la muestra de 20 respuestas."},
     {"id": "R9",
      "riesgo": "El enrutador elige mal la intención con mensajes distintos a las 4 consultas "
                "ya probadas",

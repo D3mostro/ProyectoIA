@@ -52,24 +52,42 @@ ENCABEZADOS = {
 # 28-11: lo mismo pasa con las fichas de oferentes. "Permiten mascotas: Sí" no dice de quién es
 # (la pregunta del perro en Combarbalá trajo fichas de Ovalle y Providencia), y el modelo tampoco
 # puede nombrar el tour. El encabezado sale de la propia ficha: "Título:" y "Comuna:".
+# 28-11 (noche): también la "Dirección:", recortada. El turista pregunta por localidad (Alcohuaz,
+# Pisco Elqui), que no es la comuna (Paihuano): con solo la comuna, "¿Qué tour en Alcohuaz acepta
+# mascotas?" trajo fichas de otras localidades con el mismo "Permiten mascotas: Sí".
 CARPETA_OFERENTES = "oferentes_cielos_chile/"
 PATRON_TITULO_FICHA = re.compile(r"^Título: (.+?)(?: \(oferente de astroturismo\))?\s*$", re.MULTILINE)
 PATRON_COMUNA_FICHA = re.compile(r"^Comuna: (.+?)\s*$", re.MULTILINE)
+PATRON_DIRECCION_FICHA = re.compile(r"^Dirección: (.+?)\s*$", re.MULTILINE)
+LARGO_MAX_DIRECCION = 60  # hay direcciones de 100+ caracteres; el chunk es de 300
+
+
+def direccion_corta(direccion):
+    """La dirección sin "s/n" y recortada en una palabra entera (o "" si no queda nada útil)."""
+    texto = re.sub(r"\s*\bs/?n\b", "", direccion, flags=re.IGNORECASE).strip(" ,.")
+    if len(texto) > LARGO_MAX_DIRECCION:
+        texto = texto[:LARGO_MAX_DIRECCION].rsplit(" ", 1)[0].rstrip(" ,.")
+    return texto
 
 
 def encabezado_de(nombre_archivo, texto=""):
     """El encabezado del archivo, si tiene. Calza por el final de la ruta ("originales/..." en el PC).
 
-    Páginas de observatorios: el de ENCABEZADOS. Fichas de oferentes: "nombre, comuna" leídos de
-    la ficha. Cualquier otro archivo: None.
+    Páginas de observatorios: el de ENCABEZADOS. Fichas de oferentes: "nombre, comuna, dirección"
+    leídos de la ficha (la dirección, corta y solo si no repite la comuna). Otro archivo: None.
     """
     for sufijo, encabezado in ENCABEZADOS.items():
         if nombre_archivo == sufijo or nombre_archivo.endswith("/" + sufijo):
             return encabezado
     if nombre_archivo.startswith(CARPETA_OFERENTES) or f"/{CARPETA_OFERENTES}" in nombre_archivo:
         titulo, comuna = PATRON_TITULO_FICHA.search(texto), PATRON_COMUNA_FICHA.search(texto)
+        direccion = PATRON_DIRECCION_FICHA.search(texto)
         if titulo:
-            return titulo.group(1) + (f", {comuna.group(1)}" if comuna else "")
+            partes = [titulo.group(1)] + ([comuna.group(1)] if comuna else [])
+            corta = direccion_corta(direccion.group(1)) if direccion else ""
+            if corta and corta.lower() not in (p.lower() for p in partes):
+                partes.append(corta)
+            return ", ".join(partes)
     return None
 
 

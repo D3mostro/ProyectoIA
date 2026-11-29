@@ -16,7 +16,7 @@ Puntajes propios de 0 a 100 con los pesos de la lección 20449, estimados despu�
 | Dimensión | Peso | Puntaje | Evidencia y debilidades |
 |---|---:|---:|---|
 | pipeline_funcional | 0,25 | 90 | Índice persistido en `vectorstore/` con reindexado incremental (Bloque 25) y limpieza de chunks sin gastar embeddings; servicio único; un clon limpio usa `corpus/` |
-| recuperacion_citacion | 0,15 | 75 | Citas validadas y fuentes con nombre de archivo. Medido sobre el corpus turístico con 20 preguntas de turista (`CASOS_TURISTA`). El 27-11, con k=3, dio recall 0,49 y MRR 0,42: en 7 de 9 fallos el chunk no nombraba el lugar. El 28-11, con el nombre y la comuna en los chunks de observatorios (`indexar_corpus.ENCABEZADOS`), dio recall 0,82, precisión 0,39 y MRR 0,68 (directas: recall 1,00; parafraseadas: 0,67). Débil: fallan 2 parafraseadas (perro en Combarbalá y luna llena); los sinónimos no mostraron efecto; en la muestra real, 5 de 20 respuestas y 2 de 6 del perfil familia dicen que el contexto no alcanza (R8, medido antes de los encabezados) |
+| recuperacion_citacion | 0,15 | 80 | Citas validadas y fuentes con nombre de archivo. Medido sobre el corpus turístico con 20 preguntas de turista (`CASOS_TURISTA`), k=3. El 27-11 dio recall 0,49 y MRR 0,42: en 7 de 9 fallos el chunk no nombraba el lugar. El 28-11, con nombre y comuna en los chunks de observatorios (`indexar_corpus.ENCABEZADOS`), recall 0,82 y MRR 0,68. El 29-11, con nombre, comuna y dirección también en las 722 piezas de fichas de oferentes (3981 chunks), recall 0,91, precisión 0,46 y MRR 0,80 (directas: recall 1,00; parafraseadas: 0,87; amplias: 0,75). El prompt activo `bdf353c850b0` (aprobado con `grafo_supervision.py`) pide nombrar el lugar: la respuesta real dice "Observatorio Migrantes, Paihuano" en vez de "la fuente [1]". Débil: 2 preguntas (perro en Combarbalá y luna llena) se re-etiquetaron después de ver los resultados, porque el chunk traído sí respondía; la precisión sigue baja (0,46); los sinónimos no mostraron efecto en dos mediciones; la muestra de 20 respuestas (R8) no se ha repetido con el índice nuevo |
 | costo_latencia | 0,10 | 85 | `registros_latencia_costo.jsonl` con corridas reales por etapa, tokens y costo (Bloque 28) |
 | personalizacion | 0,15 | 85 | `docs/decision_personalizacion.md`: decisión propia (RAG, sin PEFT) con puntaje y sensibilidad (Bloque 30) |
 | observabilidad | 0,15 | 90 | Un `trace_id` por consulta en todos los eventos, consumo real y costo (Bloque 31); la traza se reconstruye solo desde `logs_rag.jsonl` |
@@ -25,12 +25,12 @@ Puntajes propios de 0 a 100 con los pesos de la lección 20449, estimados despu�
 ```python
 pesos = {"pipeline_funcional": 0.25, "recuperacion_citacion": 0.15, "costo_latencia": 0.10,
          "personalizacion": 0.15, "observabilidad": 0.15, "seguridad_gobernanza": 0.20}
-mi_puntaje = {"pipeline_funcional": 90, "recuperacion_citacion": 75, "costo_latencia": 85,
+mi_puntaje = {"pipeline_funcional": 90, "recuperacion_citacion": 80, "costo_latencia": 85,
               "personalizacion": 85, "observabilidad": 90, "seguridad_gobernanza": 85}
-# promedio ponderado = 85.5; no compensables: los 4 en True
+# promedio ponderado = 86.25; no compensables: los 4 en True
 ```
 
-**Promedio ponderado: 85,5** (umbral 80), con los cuatro no compensables en True. Después del commit de entrega (`3ab6246`), el 27-11 en la tarde, seguridad subió de 80 a 85 por la reserva con `interrupt()` y el filtro en los tres flujos. Recuperación bajó de 75 a 60 con la primera medición sobre el corpus turístico (recall 0,49). Volvió a 75 el 28-11 (recall 0,82), después de anteponer el nombre del lugar a los chunks de observatorios.
+**Promedio ponderado: 86,25** (umbral 80), con los cuatro no compensables en True. Después del commit de entrega (`3ab6246`), el 27-11 en la tarde, seguridad subió de 80 a 85 por la reserva con `interrupt()` y el filtro en los tres flujos. Recuperación bajó de 75 a 60 con la primera medición sobre el corpus turístico (recall 0,49). Volvió a 75 el 28-11 (recall 0,82), después de anteponer el nombre del lugar a los chunks de observatorios, y subió a 80 el 29-11 (recall 0,91, MRR 0,80) con el mismo encabezado en las fichas de oferentes. No sube más porque 2 etiquetas se corrigieron después de ver los resultados.
 
 ## Qué falta antes de dar por cerrada la entrega
 
