@@ -119,22 +119,42 @@ class ArgumentosPronostico(BaseModel):
     fecha: str = Field(description="Fecha de la noche a consultar, en formato AAAA-MM-DD.")
 
 
-@tool(args_schema=ArgumentosPronostico)
-def pronosticar_nubes(lugar: str, fecha: str) -> str:
-    """Entrega la nubosidad promedio pronosticada entre las 21:00 y las 23:59 de
-    un lugar de Chile en una fecha AAAA-MM-DD. Usar cuando preguntan si estará
-    despejado o nublado. Sirve solo para los próximos días, no para fechas lejanas."""
-    coordenadas = LUGARES.get(lugar.strip().lower())
+class PronosticoInvalido(ValueError):
+    """Lugar, fecha o rango que no se pueden consultar (B35: la API lo devuelve como 422)."""
+
+
+class LugarDesconocido(PronosticoInvalido):
+    """Lugar sin coordenadas (B36: la API lo devuelve como 404; la herramienta lo trata igual que antes)."""
+
+
+class PronosticoNoDisponible(RuntimeError):
+    """Open-Meteo no respondió o no trae datos (B35: la API lo devuelve como 503)."""
+
+
+def coordenadas_de(lugar):
+    """Coordenadas del lugar sin importar mayúsculas ni tildes ("Vicuna" = "vicuña"), o None."""
+    buscado = normalizar(lugar)
+    return next((c for nombre, c in LUGARES.items() if normalizar(nombre) == buscado), None)
+
+
+def nubosidad_promedio(lugar, fecha):
+    """Nubosidad promedio (%) entre las 21:00 y las 23:59 de la noche de `fecha` (AAAA-MM-DD).
+
+    Bloque 35: sale de la herramienta `pronosticar_nubes` para que la API la reutilice con el
+    número. Los mensajes de las excepciones son los mismos que la herramienta mostraba.
+    """
+    coordenadas = coordenadas_de(lugar)
     if coordenadas is None:
-        return f"No tengo coordenadas de {lugar}. Lugares disponibles: {', '.join(LUGARES)}."
+        raise LugarDesconocido(f"No tengo coordenadas de {lugar}. Lugares disponibles: {', '.join(LUGARES)}.")
     try:
         dia = date.fromisoformat(fecha)
     except ValueError:
-        return f"Fecha no válida: {fecha}. Usa el formato AAAA-MM-DD."
+        raise PronosticoInvalido(f"Fecha no válida: {fecha}. Usa el formato AAAA-MM-DD.") from None
     hoy = date.today()
     # Se corta antes de llamar a la API: una fecha lejana daba 400 y el modelo terminaba inventando el clima.
     if not hoy <= dia < hoy + timedelta(days=DIAS_PRONOSTICO):
-        return f"{fecha} está fuera del rango de pronóstico (hasta {DIAS_PRONOSTICO} días desde hoy, {hoy})."
+        raise PronosticoInvalido(
+            f"{fecha} está fuera del rango de pronóstico (hasta {DIAS_PRONOSTICO} días desde hoy, {hoy}).")
     latitud, longitud = coordenadas
     try:
         respuesta = requests.get(
@@ -152,11 +172,22 @@ def pronosticar_nubes(lugar: str, fecha: str) -> str:
         respuesta.raise_for_status()
         horas_noche = respuesta.json()["hourly"]["cloud_cover"][21:24]
     except (requests.RequestException, KeyError, ValueError) as error:
-        return f"No se pudo obtener el pronóstico: {error}"
+        raise PronosticoNoDisponible(f"No se pudo obtener el pronóstico: {error}") from error
     valores = [valor for valor in horas_noche if valor is not None]
     if not valores:
-        return f"No hay pronóstico de nubes para el {fecha}."
-    promedio = sum(valores) / len(valores)
+        raise PronosticoNoDisponible(f"No hay pronóstico de nubes para el {fecha}.")
+    return sum(valores) / len(valores)
+
+
+@tool(args_schema=ArgumentosPronostico)
+def pronosticar_nubes(lugar: str, fecha: str) -> str:
+    """Entrega la nubosidad promedio pronosticada entre las 21:00 y las 23:59 de
+    un lugar de Chile en una fecha AAAA-MM-DD. Usar cuando preguntan si estará
+    despejado o nublado. Sirve solo para los próximos días, no para fechas lejanas."""
+    try:
+        promedio = nubosidad_promedio(lugar, fecha)
+    except (PronosticoInvalido, PronosticoNoDisponible) as error:
+        return str(error)
     return f"Nubosidad promedio de {promedio:.0f} % en {lugar} la noche del {fecha} (datos: Open-Meteo)."
 
 

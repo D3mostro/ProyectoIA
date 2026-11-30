@@ -27,8 +27,8 @@ cd ProyectoIA
 python -m venv .venv
 .venv\Scripts\Activate.ps1          # (Linux/macOS: source .venv/bin/activate)
 
-# 3. Instalar las dependencias
-pip install -r requirements.txt
+# 3. Instalar las dependencias (las del servicio y las de prueba; la imagen de Docker usa solo requirements.txt)
+pip install -r requirements-dev.txt
 
 # 4. Crear el archivo de credenciales
 copy .env.example .env              # (Linux/macOS: cp .env.example .env)
@@ -113,12 +113,17 @@ Desde la raíz del repositorio, con el entorno virtual activo:
 | Aprobación humana de la reserva con `interrupt()` (Gate 2, sin API) | `python src/grafo_reserva.py` |
 | Matriz de riesgos (Bloque 32; escribe `docs/matriz_riesgos.md`) | `python src/matriz_riesgos.py --exportar` |
 | **Servicio RAG completo (Gate 2)** | `python src/servicio_rag.py "pregunta"` · `--simulado` |
+| Ficha de diseño funcional (Bloques 33 y 34; ver `docs/ficha_diseno_funcional.md`) | `python src/verificar_ficha_completa.py` · `python src/resumen_ficha.py` · `python src/presupuesto_alcance.py` |
+| **Servicio HTTP con FastAPI (Bloque 35)**: `/consulta`, `/luna`, `/nubes` y `/salud`; documentación en http://127.0.0.1:8000/docs | `uvicorn servicio.main:app --reload` |
+| Verifica el servicio contra los criterios CA-01 a CA-08 de la ficha (real: 2 embeddings + 2 llamadas a Gemini y 1 a Open-Meteo) | `python verificar_servicio.py` · `--simulado` (sin API) |
+| **Imagen de Docker (Bloque 37)**: revisa el Dockerfile sin construirlo, construye la imagen y la verifica en un contenedor simulado (puerto 8099) | `python verificar_dockerfile.py` · `docker build -t astroturismo:0.1 .` · `python verificar_imagen.py astroturismo:0.1` |
+| Tabla de casos válidos e inválidos (`casos.py`) contra el servicio en marcha (Bloque 36; real: 1 embedding + 1 llamada a Gemini y 2 a Open-Meteo) | `python cliente_externo.py` · `python registrar_pruebas.py` (escribe `docs/registro_pruebas.md`) |
 
 Salida esperada de `consumir_gemini.py`: la respuesta del modelo, la latencia en segundos y el costo estimado en USD. Si la llave falta o es incorrecta, el programa lo informa con un mensaje claro.
 
 ### Pruebas unitarias
 
-Las pruebas usan mocks (no llaman a la API ni gastan cuota) y viven en `src/`, junto al código que prueban, como indica el curso. Son más de 400 (`src/test_*.py`, un archivo por módulo); la tabla resume las del Módulo 1 y `src/test_gate2.py` resume el Gate 2. Se corren desde la raíz del repositorio:
+Las pruebas usan mocks (no llaman a la API ni gastan cuota) y viven en `src/`, junto al código que prueban, como indica el curso, salvo la tabla de casos de la API, que está en `tests/test_api.py` (Bloque 36). Son más de 500 (`src/test_*.py`, un archivo por módulo); la tabla resume las del Módulo 1 y `src/test_gate2.py` resume el Gate 2. Se corren desde la raíz del repositorio:
 
 ```powershell
 python -m pytest -v
@@ -134,7 +139,7 @@ python -m pytest -v
 | `test_agente_con_herramientas.py` | Agente (Bloque 21) con modelo simulado: lee la herramienta usada en `intermediate_steps`, encadena dos, no usa ninguna en una pregunta general, respeta `max_iterations`, y cada herramienta devuelve texto ante sus errores. No prueba la elección real del modelo: eso se revisa con la corrida real |
 | `test_orquestacion.py` | Manejo de errores (Bloque 20): clasificación vacía, prompts distintos por ruta, fallback ante fallo del modelo y su registro en el log, fallo de la clasificación y flujo completo con una ruta caída |
 
-`pytest.ini` limita la búsqueda a `src/` (`testpaths = src`). Así `pytest` no recolecta `prompts/test_consistencia.py`, que no es una prueba unitaria (llama a la API real). También funciona `cd src` y luego `python -m pytest -v`.
+`pytest.ini` limita la búsqueda a `src/` y `tests/` (`testpaths = src tests`). Así `pytest` no recolecta `prompts/test_consistencia.py`, que no es una prueba unitaria (llama a la API real). También funciona `cd src` y luego `python -m pytest -v` (solo las de `src/`).
 
 ## Estructura del repositorio
 
@@ -170,6 +175,12 @@ python -m pytest -v
 │   ├── servicio_rag.py        # Servicio RAG completo (Gate 2)
 │   ├── test_gate2.py          # Los 4 criterios no compensables del Gate 2
 │   ├── verificar_entorno.py   # Revisa paquetes, clave, .gitignore e índice (Gate 2)
+│   ├── presupuesto_alcance.py # Horas del MVP según el método del Bloque 33
+│   ├── verificar_ficha.py     # Verifica las secciones 1 a 3 de la ficha (Bloque 33)
+│   ├── ficha_datos.py         # Lee la ficha: RF, RNF, criterios e hitos (Bloque 34)
+│   ├── resumen_ficha.py       # Cobertura de criterios y horas del plan (Bloque 34)
+│   ├── verificar_ficha_completa.py  # Ficha completa y revisión del alcance (Bloque 34)
+│   ├── test_servicio_api.py   # El servicio FastAPI: contrato, 422 y 503 (Bloque 35)
 │   ├── test_cliente.py        # Pruebas unitarias (pytest)
 │   ├── test_pipeline_texto.py
 │   ├── test_metricas.py
@@ -181,6 +192,20 @@ python -m pytest -v
 │   ├── registro_pipeline_texto.json   # (se genera al ejecutar pipeline_texto.py)
 │   ├── resultados_metricas.json       # (se genera al ejecutar metricas.py)
 │   └── revision_manual.json           # (se genera al ejecutar revision_manual.py)
+├── servicio/                  # Servicio HTTP con FastAPI (Bloque 35)
+│   ├── esquemas.py            # Contrato: modelos Pydantic con descripción en cada campo
+│   ├── logica.py              # Funcionalidad sin HTTP; errores de entrada (422) y de servicio (503)
+│   ├── errores.py             # Formato común de errores: codigo, mensaje y campos (Bloque 36)
+│   └── main.py                # Endpoints con sus errores documentados
+├── verificar_servicio.py      # Criterios de aceptación de la ficha contra el servicio (Bloque 35)
+├── casos.py                   # Tabla de casos válidos e inválidos de la API (Bloque 36)
+├── cliente_externo.py         # Ejecuta la tabla contra el servicio en marcha con httpx2 (Bloque 36)
+├── registrar_pruebas.py       # Revisa la cobertura de la tabla y escribe docs/registro_pruebas.md (Bloque 36)
+├── Dockerfile                 # Imagen del servicio: sin clave ni índice, usuario sin privilegios (Bloque 37)
+├── .dockerignore              # Lo que no entra a la imagen: .env, .git, .venv, vectorstore, pruebas (Bloque 37)
+├── verificar_dockerfile.py    # 8 reglas del Dockerfile sin construirlo (Bloque 37)
+├── verificar_imagen.py        # Arranca la imagen, la prueba con casos.py y la elimina (Bloque 37)
+├── data/                      # de421.bsp, las efemérides de la Luna (fuera de Git; solo .gitkeep)
 ├── prompts/
 │   ├── banco.py               # Banco de prompts: system instruction + esquema JSON
 │   ├── test_consistencia.py   # Ejecuta cada prompt varias veces y cuenta respuestas válidas
@@ -191,11 +216,17 @@ python -m pytest -v
 │   ├── decision-arquitectura.md   # Elección del modelo y su justificación
 │   ├── limites_metrica.md         # Qué no puede medir el F1 (Bloque 17)
 │   ├── registro_rate_limit.md     # Registro del ensayo de rate limit (Bloque 13)
-│   ├── diagrama_arquitectura.png  # Diagrama del flujo de la aplicación
+│   ├── ficha_diseno_funcional.md  # Problema, requerimientos, arquitectura, criterios y plan (Bloques 33 y 34)
+│   ├── diagrama_arquitectura.png  # Arquitectura de la solución final (Bloque 33)
+│   ├── registro_pruebas.md        # (se genera con registrar_pruebas.py; Bloque 36)
+│   ├── diagrama_arquitectura_gate1.png  # Flujo de la miniaplicación del Gate 1 (Bloque 8)
 │   └── Evidencia_conexion_Autenticada_Gemini.png
-├── tests/                     # Viene de la plantilla del curso; hoy vacía (las pruebas están en src/)
-├── pytest.ini                 # Indica a pytest que las pruebas están en src/
-├── requirements.txt           # Dependencias fijadas
+├── tests/
+│   ├── test_api.py            # La tabla de casos.py desde dentro, con TestClient (Bloque 36)
+│   └── test_dockerfile.py     # Las reglas de verificar_dockerfile.py, sin Docker (Bloque 37)
+├── pytest.ini                 # Indica a pytest que las pruebas están en src/ y tests/
+├── requirements.txt           # Dependencias del servicio, fijadas (las instala la imagen)
+├── requirements-dev.txt       # requirements.txt + pytest (entorno local)
 ├── .env.example               # Plantilla de variables de entorno (sin secretos)
 └── .gitignore
 ```
@@ -331,7 +362,7 @@ Prima la latencia (demo en vivo). La limitación conocida es la calidad (inventa
 | Síntoma | Causa probable | Qué hacer |
 |---|---|---|
 | `Activate.ps1 no se puede cargar porque la ejecución de scripts está deshabilitada` | Política de ejecución de PowerShell | Ejecutar `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` y volver a activar el `.venv` |
-| `ModuleNotFoundError: No module named 'dotenv'` | Entorno sin dependencias | Activar `.venv` y ejecutar `pip install -r requirements.txt` |
+| `ModuleNotFoundError: No module named 'dotenv'` | Entorno sin dependencias | Activar `.venv` y ejecutar `pip install -r requirements-dev.txt` |
 | Mensaje de llave no encontrada | Falta `.env` o la variable | Copiar `.env.example` a `.env` y poner `GEMINI_API_KEY` |
 | `Status Code: 400` | Petición mal formada (p. ej. `system_instruction` en vez de `systemInstruction`) | Revisar los nombres de campo en camelCase |
 | `Credencial inválida o sin permiso` | Llave inválida o sin permisos (`401`, `403` o `400 API_KEY_INVALID`) | Generar una nueva llave en AI Studio |

@@ -17,9 +17,9 @@ Los requisitos que necesito cumplir son:
 
 ## Diagrama de arquitectura
 
-![Diagrama de arquitectura](diagrama_arquitectura.png)
+![Diagrama de arquitectura (Gate 1)](diagrama_arquitectura_gate1.png)
 
-El diagrama (Bloque 8) muestra el flujo de la miniaplicación: el usuario hace una pregunta, `armar_peticion` arma la URL y el body con la clave cargada desde `.env`, `enviar_peticion` llama a la API, `extraer_texto` saca la respuesta y `calcular_costo` usa `usageMetadata` para mostrar el costo en USD. El modelo elegido en este documento es el que se usa en `armar_peticion` (la constante `MODELO` de `src/consumir_gemini.py`).
+El diagrama del Gate 1 (Bloque 8; el de la solución final está en `diagrama_arquitectura.png`, Bloque 33) muestra el flujo de la miniaplicación: el usuario hace una pregunta, `armar_peticion` arma la URL y el body con la clave cargada desde `.env`, `enviar_peticion` llama a la API, `extraer_texto` saca la respuesta y `calcular_costo` usa `usageMetadata` para mostrar el costo en USD. El modelo elegido en este documento es el que se usa en `armar_peticion` (la constante `MODELO` de `src/consumir_gemini.py`).
 
 ## Comparación de candidatos
 
