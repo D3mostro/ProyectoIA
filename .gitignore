@@ -20,8 +20,10 @@ Thumbs.db
 # Logs
 *.log
 
-# Efemerides de Skyfield (se descargan solas)
-data/
+# Efemerides de Skyfield (se descargan solas). data/.gitkeep sí se sube: así la carpeta existe en
+# un clon limpio y el Dockerfile puede copiarla (Bloque 37).
+data/*
+!data/.gitkeep
 *.bsp
 
 # Índices de Chroma (se regeneran con python src/indexar_corpus.py)

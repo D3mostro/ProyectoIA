@@ -1,0 +1,16 @@
+.git
+.venv
+.venv-viejo
+__pycache__
+*.pyc
+.env
+.env.*
+tests
+docs
+vectorstore
+chroma_db
+*.jsonl
+*.log
+descartes.txt
+src/test_*.py
+prompts

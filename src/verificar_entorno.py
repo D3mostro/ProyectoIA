@@ -43,7 +43,7 @@ def revisar(carpeta=CARPETA_VECTORSTORE, raiz=RAIZ, entorno=os.environ):
             lineas.append(f"{paquete}: {version(paquete)}")
         except PackageNotFoundError:
             lineas.append(f"{paquete}: NO instalado")
-            problemas.append(f"instalar {paquete} (pip install -r requirements.txt)")
+            problemas.append(f"instalar {paquete} (pip install -r requirements-dev.txt)")
     for nombre in VARIABLES:
         definida = bool(entorno.get(nombre))
         lineas.append(f"{nombre}: {'definida' if definida else 'FALTA'}")
