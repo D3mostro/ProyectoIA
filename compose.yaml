@@ -1,0 +1,39 @@
+# Bloque 38: la solución completa, la API y la interfaz mínima, con un comando.
+#   docker compose up -d --build      # API en http://127.0.0.1:8000/docs, interfaz en http://127.0.0.1:8080
+#   docker compose down
+# Las variables salen del archivo .env de la raíz (copia de .env.example, fuera de git y de la imagen).
+name: astroturismo
+
+services:
+  api:
+    build: .
+    image: astroturismo/api:0.1
+    environment:
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      ENTORNO: ${ENTORNO:-desarrollo}
+      SERVICIO_SIMULADO: ${SERVICIO_SIMULADO:-0}
+    volumes:
+      # El índice de Chroma vive fuera de la imagen: contiene el texto del corpus turístico.
+      - ./vectorstore:/app/vectorstore
+      # Los logs (con trace_id, sin el texto de las preguntas) van a un volumen con nombre: Docker
+      # lo crea con el dueño de /app/registros de la imagen (el usuario app), así que se puede
+      # escribir en cualquier sistema. Una carpeta del equipo quedaría de root en Linux.
+      - registros:/app/registros
+    ports:
+      # Solo este equipo: abierto a la red, cualquiera podría gastar tu cuota de Gemini.
+      - "127.0.0.1:8000:8000"
+
+  interfaz:
+    build: ./interfaz
+    image: astroturismo/interfaz:0.1
+    environment:
+      # Dentro de la red de Compose, el nombre del servicio es la dirección (nunca localhost).
+      API_URL: http://api:8000
+    ports:
+      - "127.0.0.1:8080:8000"
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  registros:

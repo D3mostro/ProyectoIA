@@ -10,9 +10,10 @@ Miniaplicación en Python que consume la API de Google Gemini para responder con
 
 ## Requisitos
 
-- Python 3.10 o superior (desarrollado con 3.13).
-- Una llave de API de Gemini (gratis en [Google AI Studio](https://aistudio.google.com/apikey)).
-- Git.
+- Para levantar la solución con contenedores: Docker con Compose (Docker Desktop en Windows y macOS). Comprueba con `docker compose version` y con `docker ps`, que no debe dar error de conexión.
+- Los puertos 8000 (API) y 8080 (interfaz) libres en tu equipo. Si dejaste `uvicorn` corriendo, detenlo con Ctrl+C.
+- Para desarrollar y correr los verificadores: Python 3.10 o superior (desarrollado con 3.13) y Git.
+- Opcional: una llave de API de Gemini (gratis en [Google AI Studio](https://aistudio.google.com/apikey)). Sin ella todo arranca, y se puede usar el modo simulado.
 
 ## Instalación
 
@@ -34,13 +35,59 @@ pip install -r requirements-dev.txt
 copy .env.example .env              # (Linux/macOS: cp .env.example .env)
 ```
 
-Luego abre `.env` y reemplaza el valor de ejemplo por tu llave real:
+Luego abre `.env` y completa los valores, como explica la sección [Configuración](#configuración). El archivo `.env` está en `.gitignore` y **nunca** se sube al repositorio.
+
+## Configuración
+
+Todas las variables van en el archivo `.env` de la raíz (copia de `.env.example`). Docker Compose lo lee solo; `.env` no entra a la imagen (`.dockerignore`) ni al repositorio (`.gitignore`).
+
+| Variable | Tipo | Qué hace | De dónde sale |
+|---|---|---|---|
+| `GEMINI_API_KEY` | **Secreto** | Clave para los embeddings y el modelo. Vacía: el servicio arranca igual, `/salud` dice `"modelo": "sin clave"` y `/consulta` responde 503 | Tu cuenta en [Google AI Studio](https://aistudio.google.com/apikey). Nunca la compartas ni la escribas en otro archivo |
+| `ENTORNO` | Configuración | `desarrollo` o `produccion`. Por omisión, `desarrollo` | Lo eliges tú |
+| `SERVICIO_SIMULADO` | Configuración | `1`: modo simulado, sin Gemini ni cuota (índice y modelo falsos). `0`: modo real, necesita la clave y el índice | Usa `1` para probar sin clave |
+
+**El índice.** En modo real, la API lee el índice de Chroma de la carpeta `vectorstore/` de tu equipo, que se monta en el contenedor (no viaja en la imagen porque guarda el texto del corpus). En un clon limpio esa carpeta no existe y el corpus turístico no se publica: `python src/indexar_corpus.py` (unos 19 embeddings) crea un índice solo con los documentos de la app, que no responde preguntas sobre observatorios ni tours. Para comprobar el despliegue desde un clon limpio usa `SERVICIO_SIMULADO=1`. Los logs del contenedor quedan en el volumen `registros` de Docker; se leen con `docker compose exec api cat /app/registros/logs_rag.jsonl`.
+
+**Ojo con la terminal.** Si `GEMINI_API_KEY` (u otra variable) también está definida en la terminal, Compose usa la de la terminal y no la del `.env`. Compruébalo con `/salud`, que dice si hay clave sin mostrarla.
+
+## Cómo arrancar
+
+Desde la raíz del repositorio, con Docker abierto y el `.env` listo:
 
 ```
-GEMINI_API_KEY=tu_llave_real_aqui
+docker compose up -d --build
 ```
 
-El archivo `.env` está en `.gitignore` y **nunca** se sube al repositorio.
+La primera vez construye las dos imágenes (varios minutos: instala LangChain y Chroma). Cuando termina, la solución queda en estas direcciones:
+
+- API y su documentación: http://127.0.0.1:8000/docs
+- Interfaz web mínima: http://127.0.0.1:8080
+
+Sin Docker, solo la API: `uvicorn servicio.main:app --reload` (también en http://127.0.0.1:8000).
+
+## Cómo comprobar que funciona
+
+1. `docker compose ps` debe mostrar `api` e `interfaz` con `(healthy)`. Si dice `starting`, espera unos segundos.
+2. Abre http://127.0.0.1:8000/salud. Debe responder `"estado"`, `"modo"` (`real` o `simulado`), `"modelo"` (`configurado` o `sin clave`) y la colección con sus chunks. Nunca muestra la clave.
+3. Abre http://127.0.0.1:8080, escribe "¿Qué observatorio de Vicuña acepta mascotas?" y pulsa Preguntar: debe aparecer una respuesta con `"estado"` y una lista `"fuentes"` (en modo real y con el corpus turístico indexado, `"ok"` con fuentes). En "La noche", elige un lugar y la fecha de hoy: debe mostrar la fase de la Luna y la nubosidad.
+4. Verificadores (con `pip install -r requirements-dev.txt`):
+   - `python verificar_dockerfile.py` y `python verificar_dockerfile.py interfaz/Dockerfile`: "8 de 8 reglas cumplidas" en cada uno.
+   - `python buscar_secretos.py astroturismo/api:0.1`: "5 de 5 comprobaciones cumplidas".
+   - `python verificar_stack.py`: levanta la composición, ejecuta la tabla de `casos.py` contra la API y la apaga; "7 de 7 comprobaciones cumplidas". En modo real gasta 2 embeddings y 2 llamadas a Gemini.
+   - `python verificar_entrega.py`: "7 de 7 comprobaciones cumplidas".
+
+## Cómo detener
+
+```
+docker compose down
+```
+
+Detiene y elimina los contenedores y la red; deja las imágenes para la próxima vez. Para borrar también las imágenes: `docker compose down --rmi all`.
+
+## Verificación cruzada
+
+El registro de la revisión del despliegue está en `docs/verificacion_cruzada.md`.
 
 ## Gate 2: usar el asistente (desde un clon limpio)
 
@@ -206,6 +253,12 @@ python -m pytest -v
 ├── verificar_dockerfile.py    # 8 reglas del Dockerfile sin construirlo (Bloque 37)
 ├── verificar_imagen.py        # Arranca la imagen, la prueba con casos.py y la elimina (Bloque 37)
 ├── data/                      # de421.bsp, las efemérides de la Luna (fuera de Git; solo .gitkeep)
+├── compose.yaml               # La API y la interfaz juntas con un comando (Bloque 38)
+├── .env.example               # Variables necesarias, sin valores secretos (Bloque 38)
+├── interfaz/                  # Interfaz web mínima: main.py, Dockerfile, requirements.txt (Bloque 38)
+├── buscar_secretos.py         # Secretos en archivos, git, .env.example e imagen (Bloque 38)
+├── verificar_stack.py         # Levanta la composición, la prueba y la apaga (Bloque 38)
+├── verificar_entrega.py       # Composición, README, verificación cruzada y secretos (Bloque 38)
 ├── prompts/
 │   ├── banco.py               # Banco de prompts: system instruction + esquema JSON
 │   ├── test_consistencia.py   # Ejecuta cada prompt varias veces y cuenta respuestas válidas
@@ -219,11 +272,13 @@ python -m pytest -v
 │   ├── ficha_diseno_funcional.md  # Problema, requerimientos, arquitectura, criterios y plan (Bloques 33 y 34)
 │   ├── diagrama_arquitectura.png  # Arquitectura de la solución final (Bloque 33)
 │   ├── registro_pruebas.md        # (se genera con registrar_pruebas.py; Bloque 36)
+│   ├── verificacion_cruzada.md    # Revisión del despliegue siguiendo solo el README (Bloque 38)
 │   ├── diagrama_arquitectura_gate1.png  # Flujo de la miniaplicación del Gate 1 (Bloque 8)
 │   └── Evidencia_conexion_Autenticada_Gemini.png
 ├── tests/
 │   ├── test_api.py            # La tabla de casos.py desde dentro, con TestClient (Bloque 36)
-│   └── test_dockerfile.py     # Las reglas de verificar_dockerfile.py, sin Docker (Bloque 37)
+│   ├── test_dockerfile.py     # Las reglas de verificar_dockerfile.py, sin Docker (Bloque 37)
+│   └── test_secretos_entrega.py  # buscar_secretos, verificar_entrega y la interfaz (Bloque 38)
 ├── pytest.ini                 # Indica a pytest que las pruebas están en src/ y tests/
 ├── requirements.txt           # Dependencias del servicio, fijadas (las instala la imagen)
 ├── requirements-dev.txt       # requirements.txt + pytest (entorno local)
@@ -357,10 +412,18 @@ Prima la latencia (demo en vivo). La limitación conocida es la calidad (inventa
 - Nunca se imprime ni se registra la llave. Si se expone por error, hay que revocarla en Google AI Studio y crear otra.
 - El cliente maneja `timeout`, errores de conexión y códigos HTTP no exitosos con mensajes que no incluyen la URL (la URL contiene la llave).
 
-## Solución de problemas
+## Problemas frecuentes
 
 | Síntoma | Causa probable | Qué hacer |
 |---|---|---|
+| `Bind for 127.0.0.1:8000 failed: port is already allocated` o `address already in use` | Otro programa usa el puerto (por ejemplo `uvicorn` o un contenedor anterior) | Detenlo, o cambia el número de la izquierda en `ports` de `compose.yaml` (por ejemplo `"127.0.0.1:8001:8000"`) |
+| `failed to connect to the docker API` | Docker Desktop no está abierto | Ábrelo, espera "Engine running" y repite |
+| `/salud` dice `"modelo": "sin clave"` | `GEMINI_API_KEY` vacía en `.env`, o cambiaste `.env` con los contenedores en marcha | Completa `.env` y recrea con `docker compose up -d` (las variables se fijan al crear el contenedor) |
+| `/salud` dice `"estado": "sin_indice"` y `/consulta` responde 503 | No hay índice en `vectorstore/` | `python src/indexar_corpus.py`, o usa `SERVICIO_SIMULADO=1` |
+| `/salud` dice `"modelo": "configurado"` aunque `.env` tiene la clave vacía | La variable está definida en la terminal, y Compose le da prioridad | Ciérrala (`Remove-Item Env:GEMINI_API_KEY` en PowerShell) o abre una terminal nueva |
+| En Linux, `/consulta` falla al abrir el índice | `vectorstore/` pertenece a tu usuario y el contenedor corre como el usuario 10001 | `sudo chown -R 10001 vectorstore` (en Docker Desktop para Windows y macOS no hace falta) |
+| La interfaz responde 502 `api_no_disponible` | La API no está corriendo | Mira `docker compose logs api` |
+| `docker compose up` falla con `requirements.txt: not found` | Falta un archivo en el clon | Revisa `git status --short` y sube lo que falte |
 | `Activate.ps1 no se puede cargar porque la ejecución de scripts está deshabilitada` | Política de ejecución de PowerShell | Ejecutar `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` y volver a activar el `.venv` |
 | `ModuleNotFoundError: No module named 'dotenv'` | Entorno sin dependencias | Activar `.venv` y ejecutar `pip install -r requirements-dev.txt` |
 | Mensaje de llave no encontrada | Falta `.env` o la variable | Copiar `.env.example` a `.env` y poner `GEMINI_API_KEY` |

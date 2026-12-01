@@ -48,7 +48,8 @@ def test_documentacion_lista_los_cuatro_endpoints_y_sus_errores(cliente):
 
 def test_salud_no_arma_el_motor(cliente):
     datos = cliente.get("/salud").json()
-    assert set(datos) == {"estado", "modo", "coleccion", "chunks"} and datos["estado"] in ("ok", "sin_indice")
+    assert set(datos) == {"estado", "modo", "coleccion", "chunks", "entorno", "modelo"}
+    assert datos["estado"] in ("ok", "sin_indice")
     assert datos["modo"] == "simulado"
     assert logica._motor == {}
 
@@ -144,3 +145,15 @@ def test_lugar_desconocido_y_fecha_lejana_no_llaman_a_open_meteo(monkeypatch):
         agente.nubosidad_promedio("Antofagasta", "2026-12-13")
     with pytest.raises(agente.PronosticoInvalido):
         agente.nubosidad_promedio("Vicuña", "2099-01-01")
+
+
+def test_salud_dice_si_hay_clave_sin_mostrarla(cliente, monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "clave-falsa-123")
+    monkeypatch.setenv("ENTORNO", "produccion")
+    r = cliente.get("/salud")
+    assert r.json()["modelo"] == "configurado" and r.json()["entorno"] == "produccion"
+    assert "clave-falsa-123" not in r.text
+    monkeypatch.setenv("GEMINI_API_KEY", " ")
+    monkeypatch.setenv("ENTORNO", "otra cosa")
+    datos = cliente.get("/salud").json()
+    assert (datos["modelo"], datos["entorno"]) == ("sin clave", "desarrollo")

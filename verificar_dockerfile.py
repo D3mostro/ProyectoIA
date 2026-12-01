@@ -10,7 +10,8 @@ Diferencias con la página (fallos o vacíos verificados):
   no se publica, y una imagen se comparte como un archivo.
 - DF-8 (nueva): ningún "COPY . .", que copia el proyecto entero y es la vía más corta para que un
   .env entre a la imagen. La página lo da como error frecuente, pero no lo revisaba.
-- Las rutas se leen junto a este archivo, no donde esté la terminal.
+- Las rutas se leen junto a este archivo, no donde esté la terminal, y el .dockerignore es el de
+  la carpeta del Dockerfile revisado (Bloque 38: la interfaz tiene el suyo en interfaz/).
 """
 import re
 import sys
@@ -19,6 +20,7 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parent
 SECRETOS = re.compile(r"KEY|TOKEN|SECRET|PASSWORD", re.IGNORECASE)
 IGNORAR_MINIMO = (".env", ".git", ".venv", "vectorstore")
+CARPETA = RAIZ  # carpeta de construcción; ejecutar() la cambia a la del Dockerfile revisado
 
 
 def leer(ruta):
@@ -108,7 +110,8 @@ def sin_secretos(ins):
 
 
 def ignora_lo_sensible(_):
-    texto = leer(RAIZ / ".dockerignore")
+    # Bloque 38: cada imagen usa el .dockerignore de su carpeta de construcción (la del Dockerfile).
+    texto = leer(CARPETA / ".dockerignore")
     if texto is None:
         return False, "no existe .dockerignore"
     lineas = {ln.strip().strip("/") for ln in texto.splitlines()}
@@ -143,6 +146,8 @@ COMPROBACIONES = [
 
 
 def ejecutar(ruta):
+    global CARPETA
+    CARPETA = Path(ruta).resolve().parent
     texto = leer(ruta)
     if texto is None:
         print(f"No se encontro {ruta}.")

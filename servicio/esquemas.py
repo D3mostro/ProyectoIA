@@ -63,6 +63,9 @@ class Salud(BaseModel):
     modo: Literal["real", "simulado"] = Field(description="simulado si SERVICIO_SIMULADO=1 (sin Gemini).")
     coleccion: str | None = Field(description="Colección que usará /consulta.")
     chunks: int = Field(description="Fragmentos indexados en esa colección.")
+    entorno: Literal["desarrollo", "produccion"] = Field(description="Variable ENTORNO (configuración).")
+    modelo: Literal["configurado", "sin clave"] = Field(description="Si hay GEMINI_API_KEY en el entorno; "
+                                                                    "nunca muestra la clave.")
 
 
 class CampoInvalido(BaseModel):

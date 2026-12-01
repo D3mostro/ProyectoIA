@@ -21,9 +21,9 @@ def resultados(texto):
     return {id_: prueba(ins)[0] for id_, _, prueba in vd.COMPROBACIONES if id_ != "DF-6"}
 
 
-def test_el_dockerfile_del_repo_cumple_todo(capsys):
-    assert vd.ejecutar(RAIZ / "Dockerfile")
-    assert "8 de 8 reglas cumplidas" in capsys.readouterr().out
+def test_los_dockerfiles_del_repo_cumplen_todo(capsys):
+    assert vd.ejecutar(RAIZ / "Dockerfile") and vd.ejecutar(RAIZ / "interfaz" / "Dockerfile")
+    assert capsys.readouterr().out.count("8 de 8 reglas cumplidas") == 2
 
 
 def test_el_ingenuo_de_la_pagina_falla_donde_debe():
@@ -46,7 +46,7 @@ def test_latest_y_root_fallan():
 
 
 def test_dockerignore_exige_env_git_venv_y_vectorstore(tmp_path, monkeypatch):
-    monkeypatch.setattr(vd, "RAIZ", tmp_path)
+    monkeypatch.setattr(vd, "CARPETA", tmp_path)
     assert vd.ignora_lo_sensible(None) == (False, "no existe .dockerignore")
     (tmp_path / ".dockerignore").write_text(".git\n.env\n.venv\n", encoding="utf-8")
     assert vd.ignora_lo_sensible(None) == (False, "el .dockerignore no excluye ['vectorstore']")

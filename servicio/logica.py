@@ -23,6 +23,7 @@ from datetime import date
 
 from indexar_corpus import CARPETA_VECTORSTORE, CuotaAgotada, describir_error_api
 from preflight import coleccion_del_servicio, contar_chunks
+from servicio import config
 
 FUENTE_LUNA = "Skyfield (efemérides JPL de421)"
 FUENTE_NUBES = "Open-Meteo"
@@ -74,8 +75,11 @@ def _obtener_motor(archivo_logs=None):
 
 def salud():
     """Colección que usará /consulta y su tamaño, leyendo Chroma directo: no gasta embeddings."""
+    # Bloque 38: entorno y si hay clave (nunca cuál), para comprobar la configuración desde fuera.
+    configuracion = {"entorno": config.entorno(),
+                     "modelo": "configurado" if config.modelo_configurado() else "sin clave"}
     if simulado() and not _motor:  # el índice simulado se arma en la primera consulta, no aquí
-        return {"estado": "ok", "modo": "simulado", "coleccion": "simulada", "chunks": 0}
+        return {"estado": "ok", "modo": "simulado", "coleccion": "simulada", "chunks": 0, **configuracion}
     if _motor:
         nombre = _motor["nombre"]
         chunks = _motor["vectorstore"]._collection.count()
@@ -83,7 +87,7 @@ def salud():
         nombre = coleccion_del_servicio(CARPETA_VECTORSTORE)
         chunks = contar_chunks(CARPETA_VECTORSTORE, nombre) if nombre else 0
     return {"estado": "ok" if chunks else "sin_indice", "modo": "simulado" if simulado() else "real",
-            "coleccion": nombre, "chunks": chunks or 0}
+            "coleccion": nombre, "chunks": chunks or 0, **configuracion}
 
 
 def consultar(pregunta):

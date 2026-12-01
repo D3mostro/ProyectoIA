@@ -26,6 +26,9 @@ data/*
 !data/.gitkeep
 *.bsp
 
+# Logs del servicio si alguien los saca del volumen "registros" de compose.yaml (Bloque 38)
+registros/
+
 # Índices de Chroma (se regeneran con python src/indexar_corpus.py)
 vectorstore/
 chroma_db/
