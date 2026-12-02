@@ -20,7 +20,8 @@ PROHIBIDO = {
     r"^\s*(?:import|from)\s+docker\b": "usa Docker",
     r"\bTestClient\b": "usa el cliente HTTP de FastAPI",
     r"\bservicio\.main\b|from servicio import .*\bmain\b": "importa la aplicacion",
-    r"\bos\.environ\b|\bos\.getenv\b|dotenv": "lee el entorno real (usa monkeypatch)",
+    # También "from os import environ/getenv": con el nombre suelto, "os." no aparece.
+    r"\bos\.environ\b|\bos\.getenv\b|from os import .*\b(?:environ|getenv)\b|dotenv": "lee el entorno real (usa monkeypatch)",
 }
 
 
