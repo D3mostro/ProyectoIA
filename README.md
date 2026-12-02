@@ -35,7 +35,7 @@ pip install -r requirements-dev.txt
 copy .env.example .env              # (Linux/macOS: cp .env.example .env)
 ```
 
-Luego abre `.env` y completa los valores, como explica la sección [Configuración](#configuración). El archivo `.env` está en `.gitignore` y **nunca** se sube al repositorio.
+Luego abre `.env` y completa los valores, como explica la sección [Configuración](#configuración). Si no tienes una clave de Gemini, cambia `SERVICIO_SIMULADO=0` por `SERVICIO_SIMULADO=1`: con el valor por omisión y sin clave, `/consulta` responde 503. El archivo `.env` está en `.gitignore` y **nunca** se sube al repositorio.
 
 ## Configuración
 
@@ -75,7 +75,7 @@ Sin Docker, solo la API: `uvicorn servicio.main:app --reload` (también en http:
    - `python verificar_dockerfile.py` y `python verificar_dockerfile.py interfaz/Dockerfile`: "8 de 8 reglas cumplidas" en cada uno.
    - `python buscar_secretos.py astroturismo/api:0.1`: "5 de 5 comprobaciones cumplidas".
    - `python verificar_stack.py`: levanta la composición, ejecuta la tabla de `casos.py` contra la API y la apaga; "7 de 7 comprobaciones cumplidas". En modo real gasta 2 embeddings y 2 llamadas a Gemini.
-   - `python verificar_entrega.py`: "7 de 7 comprobaciones cumplidas".
+   - `python verificar_entrega.py`: "7 de 7 comprobaciones cumplidas". En un clon sin `docs/verificacion_cruzada.md` dan 5 de 7 (ENT-4 y ENT-6): pasan al registrar la verificación cruzada.
 
 ## Cómo detener
 
