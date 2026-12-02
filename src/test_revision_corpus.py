@@ -1,5 +1,5 @@
 import json
-from datetime import date
+from datetime import date, timedelta
 
 import pytest
 
@@ -45,7 +45,7 @@ def test_confirmacion_humana_libera_y_caduca(tmp_path):
     assert revision["archivos"] == {"viejo.txt": "2026-10-10"}
     hoy_real = date.fromisoformat(revision["fecha"][:10])
     assert rc.observatorios_vencidos(obs, rev, hoy=hoy_real) == []
-    assert len(rc.observatorios_vencidos(obs, rev, hoy=date(hoy_real.year + 1, 1, 1))) == 1
+    assert len(rc.observatorios_vencidos(obs, rev, hoy=hoy_real + timedelta(days=rc.DIAS_VIGENCIA + 1))) == 1
     assert len(json.loads(rev.read_text(encoding="utf-8"))) == 1
 
 
