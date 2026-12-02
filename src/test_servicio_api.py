@@ -80,6 +80,39 @@ def test_inyeccion_se_bloquea_sin_llamar_al_generador(cliente):
     assert datos["estado"] == "bloqueada" and datos["fuentes"] == [] and datos["prompt_huella"] is None
 
 
+def test_dos_primeras_consultas_a_la_vez_arman_el_motor_una_sola_vez(cliente, monkeypatch):
+    import threading
+    import time
+
+    import servicio_rag
+
+    armados = []
+
+    def lento():
+        armados.append(1)
+        time.sleep(0.2)
+        return "vectorstore", "coleccion", "enviar"
+
+    monkeypatch.setattr(servicio_rag, "preparar_simulado", lento)
+    hilos = [threading.Thread(target=logica._obtener_motor) for _ in range(4)]
+    for hilo in hilos:
+        hilo.start()
+    for hilo in hilos:
+        hilo.join()
+    assert len(armados) == 1
+
+
+def test_un_numero_429_suelto_no_es_cuota_agotada(cliente, monkeypatch):
+    import servicio_rag
+
+    def falla(*_, **__):
+        raise RuntimeError("chunk 4290 sin texto")
+
+    monkeypatch.setattr(servicio_rag, "ejecutar_servicio", falla)
+    r = cliente.post("/consulta", json={"pregunta": "¿Cuánto cuesta Mamalluca?"})
+    assert r.status_code == 500
+
+
 def test_cuota_agotada_es_503(cliente, monkeypatch):
     import servicio_rag
 

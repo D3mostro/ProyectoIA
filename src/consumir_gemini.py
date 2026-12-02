@@ -10,14 +10,13 @@ load_dotenv()
 #Constantes
 MODELO = "gemini-3.5-flash-lite"
 URL_BASE = "https://generativelanguage.googleapis.com/v1beta/models/"
-API_KEY = os.getenv("GEMINI_API_KEY")
 
 #FUNCION PARA CREAR la solicitud
 #system_instruction y response_schema son opcionales: si no se pasan, la petición queda igual que antes (así comparar_modelos.py sigue funcionando)
 def armar_peticion(pregunta, modelo=MODELO, system_instruction=None, response_schema=None):#pregunta="Confirma la xonexion con la api"
     if not pregunta:
         raise ValueError("La pregunta no puede estar vacía.")
-    url = f"{URL_BASE}{modelo}:generateContent?key={API_KEY}"#url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=API_KEY"
+    url = f"{URL_BASE}{modelo}:generateContent"  # la clave va en el encabezado x-goog-api-key (ver enviar_peticion), no en la URL
     body = {
         "contents": [
             {
@@ -37,7 +36,7 @@ def armar_peticion(pregunta, modelo=MODELO, system_instruction=None, response_sc
 #Funcion envía petición
 def enviar_peticion(url, body):
     try:
-        respuesta = requests.post(url, json=body, timeout=30)
+        respuesta = requests.post(url, json=body, headers={"x-goog-api-key": os.getenv("GEMINI_API_KEY") or ""}, timeout=30)
     except (requests.exceptions.Timeout, requests.exceptions.ConnectionError):
         # Fallas momentáneas de red: TimeoutError para que con_reintento (cliente.py) las reintente
         raise TimeoutError("No se pudo contactar al proveedor. Puede ser momentáneo.")

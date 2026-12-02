@@ -4,6 +4,7 @@ import pytest
 import requests
 
 import cliente
+from consumir_gemini import armar_peticion
 from cliente import enviar_peticion, con_reintento, registrar_costo, consultar_modelo
 
 URL = "https://url-de-prueba"
@@ -18,6 +19,16 @@ def reiniciar_costo_total():
 
 
 # --- enviar_peticion (vive en consumir_gemini.py, por eso el patch apunta a ese módulo) ---
+
+def test_la_clave_va_en_el_encabezado_y_no_en_la_url(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "clave-falsa-123")
+    url, cuerpo = armar_peticion("hola")
+    respuesta_falsa = Mock(status_code=200, json=lambda: {})
+    with patch("consumir_gemini.requests.post", return_value=respuesta_falsa) as post:
+        enviar_peticion(url, cuerpo)
+    assert "key" not in url and "clave-falsa-123" not in url
+    assert post.call_args.kwargs["headers"] == {"x-goog-api-key": "clave-falsa-123"}
+
 
 def test_enviar_peticion_credencial_invalida():
     respuesta_falsa = Mock(status_code=401)

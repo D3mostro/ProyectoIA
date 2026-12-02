@@ -18,6 +18,7 @@ mensaje genérico (ver servicio/errores.py).
 """
 import os
 import tempfile
+import threading
 import time
 from datetime import date
 
@@ -44,6 +45,7 @@ class ServicioNoDisponible(RuntimeError):
 
 
 _motor = {}
+_candado = threading.Lock()
 
 
 def simulado():
@@ -57,19 +59,20 @@ def reiniciar():
 
 def _obtener_motor(archivo_logs=None):
     """(vectorstore, nombre de colección, función para enviar al generador), armados una vez."""
-    if not _motor:
-        from logging_rag import ARCHIVO_LOGS, configurar_logger
-        from servicio_rag import preparar_real, preparar_simulado
+    with _candado:  # FastAPI atiende en varios hilos: sin candado, dos primeras consultas lo arman dos veces
+        if not _motor:
+            from logging_rag import ARCHIVO_LOGS, configurar_logger
+            from servicio_rag import preparar_real, preparar_simulado
 
-        # SERVICIO_LOGS (Bloque 37): en el contenedor el código es de solo lectura para el usuario
-        # "app", así que el log va a una carpeta propia (/app/registros) que sí puede escribir.
-        real = os.environ.get("SERVICIO_LOGS") or ARCHIVO_LOGS
-        configurar_logger(archivo_logs or (LOG_SIMULADO if simulado() else real), consola=False)
-        try:
-            vectorstore, nombre, enviar = preparar_simulado() if simulado() else preparar_real()
-        except SystemExit as error:  # preparar_real avisa así si falta la clave o el índice
-            raise ServicioNoDisponible(str(error)) from None
-        _motor.update(vectorstore=vectorstore, nombre=nombre, enviar=enviar)
+            # SERVICIO_LOGS (Bloque 37): en el contenedor el código es de solo lectura para el usuario
+            # "app", así que el log va a una carpeta propia (/app/registros) que sí puede escribir.
+            real = os.environ.get("SERVICIO_LOGS") or ARCHIVO_LOGS
+            configurar_logger(archivo_logs or (LOG_SIMULADO if simulado() else real), consola=False)
+            try:
+                vectorstore, nombre, enviar = preparar_simulado() if simulado() else preparar_real()
+            except SystemExit as error:  # preparar_real avisa así si falta la clave o el índice
+                raise ServicioNoDisponible(str(error)) from None
+            _motor.update(vectorstore=vectorstore, nombre=nombre, enviar=enviar)
     return _motor["vectorstore"], _motor["nombre"], _motor["enviar"]
 
 
@@ -99,7 +102,8 @@ def consultar(pregunta):
     try:
         r = ejecutar_servicio(pregunta, vectorstore, enviar=enviar)
     except Exception as error:
-        if isinstance(error, CuotaAgotada) or "429" in str(error) or "RESOURCE_EXHAUSTED" in str(error):
+        # "HTTP 429" es el texto de enviar_peticion; un "429" suelto podría ser cualquier número.
+        if isinstance(error, CuotaAgotada) or "HTTP 429" in str(error) or "RESOURCE_EXHAUSTED" in str(error):
             raise ServicioNoDisponible(describir_error_api(error)) from error
         raise
     # Con estado "ok" las fuentes van en su campo; el texto de consola las repetía al final.

@@ -1,6 +1,6 @@
 import json
 import threading
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 from unittest.mock import MagicMock, patch
 
 import pytest
@@ -26,7 +26,20 @@ from enrutamiento import procesar_consulta_segura
 
 
 # Open-Meteo solo pronostica 16 días: los tests usan fechas relativas a hoy.
-MANANA = (date.today() + timedelta(days=1)).isoformat()
+MANANA = (agente_mod.hoy_en_chile() + timedelta(days=1)).isoformat()
+
+
+def test_hoy_es_el_dia_de_chile_aunque_en_utc_ya_sea_manana(monkeypatch):
+    class Reloj(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return datetime(2026, 12, 3, 1, 0, tzinfo=timezone.utc).astimezone(tz)  # 22:00 del 2-dic en Chile
+
+    monkeypatch.setattr(agente_mod, "datetime", Reloj)
+    assert agente_mod.hoy_en_chile() == date(2026, 12, 2)
+    with patch("agente_con_herramientas.requests.get", return_value=respuesta_open_meteo([0] * 24)) as llamada:
+        agente_mod.nubosidad_promedio("Vicuña", "2026-12-02")
+    llamada.assert_called_once()
 
 
 def modelo_falso(*respuestas):
@@ -326,7 +339,7 @@ def test_agente_no_se_cae_con_reserva_invalida():
 
 @pytest.mark.parametrize("dias", [-1, 16, 40])
 def test_nubes_fuera_de_rango_no_llama_a_la_api(dias):
-    fecha = (date.today() + timedelta(days=dias)).isoformat()
+    fecha = (agente_mod.hoy_en_chile() + timedelta(days=dias)).isoformat()
     with patch("agente_con_herramientas.requests.get") as llamada:
         observacion = pronosticar_nubes.invoke({"lugar": "Vicuña", "fecha": fecha})
 
@@ -335,7 +348,7 @@ def test_nubes_fuera_de_rango_no_llama_a_la_api(dias):
 
 
 def test_nubes_acepta_el_ultimo_dia_del_rango():
-    fecha = (date.today() + timedelta(days=15)).isoformat()
+    fecha = (agente_mod.hoy_en_chile() + timedelta(days=15)).isoformat()
     with patch("agente_con_herramientas.requests.get", return_value=respuesta_open_meteo([0] * 24)) as llamada:
         observacion = pronosticar_nubes.invoke({"lugar": "Vicuña", "fecha": fecha})
     llamada.assert_called_once()

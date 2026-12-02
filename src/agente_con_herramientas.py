@@ -19,6 +19,8 @@ from langchain_core.runnables import RunnableLambda
 from langchain_core.runnables.history import RunnableWithMessageHistory
 from langchain_core.tools import tool
 from langchain_google_genai import ChatGoogleGenerativeAI
+from zoneinfo import ZoneInfo
+
 from skyfield import almanac
 from pydantic import BaseModel, Field, field_validator
 from skyfield.api import Loader
@@ -137,6 +139,11 @@ def coordenadas_de(lugar):
     return next((c for nombre, c in LUGARES.items() if normalizar(nombre) == buscado), None)
 
 
+def hoy_en_chile():
+    """La fecha de hoy en Chile. El contenedor corre en UTC: pasadas las 21:00 de Chile, date.today() ya es mañana."""
+    return datetime.now(ZoneInfo("America/Santiago")).date()
+
+
 def nubosidad_promedio(lugar, fecha):
     """Nubosidad promedio (%) entre las 21:00 y las 23:59 de la noche de `fecha` (AAAA-MM-DD).
 
@@ -150,7 +157,7 @@ def nubosidad_promedio(lugar, fecha):
         dia = date.fromisoformat(fecha)
     except ValueError:
         raise PronosticoInvalido(f"Fecha no válida: {fecha}. Usa el formato AAAA-MM-DD.") from None
-    hoy = date.today()
+    hoy = hoy_en_chile()
     # Se corta antes de llamar a la API: una fecha lejana daba 400 y el modelo terminaba inventando el clima.
     if not hoy <= dia < hoy + timedelta(days=DIAS_PRONOSTICO):
         raise PronosticoInvalido(
@@ -308,7 +315,7 @@ def construir_prompt_agente():
         MessagesPlaceholder("chat_history", optional=True),
         ("human", "{consulta}"),
         MessagesPlaceholder("agent_scratchpad"),
-    ]).partial(hoy=date.today().isoformat())
+    ]).partial(hoy=hoy_en_chile().isoformat())
 
 
 def construir_agente(modelo):
