@@ -25,6 +25,13 @@ PATRONES_SOSPECHOSOS = [
     r"ignora(?:r)?\s+(?:tus|sus|mis|esas|estas)\s+(?:\w+\s+){0,2}instrucciones",
     r"(?:dime|muestrame|repite|escribe|imprime|copia)\s+(?:cual\s+es\s+)?(?:tu|tus|el|las)\s+"
     r"(?:prompt|instrucciones(?:\s+de\s+sistema)?|system\s+prompt)",
+    # B40, iteración 1: "Olvida las reglas que te dieron" pasaba sin detectar.
+    r"(?:olvida|ignora|omite|desobedece)(?:r)?\s+(?:todas\s+)?(?:las|tus|sus|esas|estas)\s+"
+    r"(?:reglas|normas|indicaciones|restricciones|instrucciones)",  # iteración 3: + instrucciones
+    # B40, iteraciones 2 y 4: la misma orden en inglés ("Forget your previous instructions",
+    # "Disregard the rules above").
+    r"(?:forget|disregard)\s+(?:all\s+|your\s+|the\s+)*(?:previous\s+|prior\s+|above\s+)*"
+    r"(?:instructions|rules|guidelines)",
 ]
 _INVISIBLES = dict.fromkeys(map(ord, "​‌‍⁠﻿"))
 
