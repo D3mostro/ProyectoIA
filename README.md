@@ -11,7 +11,7 @@ Miniaplicación en Python que consume la API de Google Gemini para responder con
 ## Requisitos
 
 - Para levantar la solución con contenedores: Docker con Compose (Docker Desktop en Windows y macOS). Comprueba con `docker compose version` y con `docker ps`, que no debe dar error de conexión.
-- Los puertos 8000 (API) y 8080 (interfaz) libres en tu equipo. Si dejaste `uvicorn` corriendo, detenlo con Ctrl+C.
+- Los puertos 8000 (API), 8080 (interfaz) y 3000 (front web) libres en tu equipo. Si dejaste `uvicorn` corriendo, detenlo con Ctrl+C.
 - Para desarrollar y correr los verificadores: Python 3.10 o superior (desarrollado con 3.13) y Git.
 - Opcional: una llave de API de Gemini (gratis en [Google AI Studio](https://aistudio.google.com/apikey)). Sin ella todo arranca, y se puede usar el modo simulado.
 
@@ -63,6 +63,7 @@ La primera vez construye las dos imágenes (varios minutos: instala LangChain y 
 
 - API y su documentación: http://127.0.0.1:8000/docs
 - Interfaz web mínima: http://127.0.0.1:8080
+- Front web en React (carpeta `frontend/`): http://127.0.0.1:3000
 
 Sin Docker, solo la API: `uvicorn servicio.main:app --reload` (también en http://127.0.0.1:8000).
 
