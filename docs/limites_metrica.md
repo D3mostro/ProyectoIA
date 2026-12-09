@@ -2,11 +2,11 @@
 
 ## Qué mide
 
-Coincidencia de palabras, contando repeticiones, entre la respuesta de Gemini y una referencia escrita a mano, después de limpiar el texto y quitar palabras vacías (`calcular_metricas` en `src/metricas.py`: precisión, cobertura y F1).
+Coincidencia de palabras, contando repeticiones, entre la respuesta de Gemini y una referencia escrita a mano, después de limpiar el texto y quitar palabras vacías (`calcular_metricas` en `archivo/src/metricas.py`: precisión, cobertura y F1).
 
 ## Modos de falla conocidos
 
-Cada ejemplo sale de `src/resultados_metricas.json` y está calificado en `src/revision_manual.py`.
+Cada ejemplo sale de `archivo/src/resultados_metricas.json` y está calificado en `archivo/src/revision_manual.py`.
 
 - **Fechas o lugares equivocados puntúan alto.** "¿Cuándo fue el último eclipse total de Sol visible en Chile?": la respuesta dice "4 de diciembre de 2021, en la Antártida" en vez de "14 de diciembre de 2020, en La Araucanía" y saca F1 = 0.73, el quinto mejor de 20. Las palabras que repiten la pregunta tapan el error.
 - **Paráfrasis correctas puntúan bajo.** "¿Cuál es el mejor momento del mes para observar estrellas?" es correcta y completa, pero obtiene F1 = 0.37. En "¿Por qué el norte de Chile es bueno...?" la respuesta usa "baja humedad" en lugar de "aire seco" y "cielos extremadamente despejados" en lugar de "cielos despejados", y obtiene F1 = 0.38.

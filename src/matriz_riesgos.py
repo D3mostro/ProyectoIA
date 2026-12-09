@@ -32,6 +32,7 @@ import sys
 from pathlib import Path
 
 CARPETA_SRC = Path(__file__).resolve().parent
+RAIZ_REPO = CARPETA_SRC.parent
 ARCHIVO_DOC = CARPETA_SRC.parent / "docs" / "matriz_riesgos.md"
 
 CORTES = ((15, "CRITICO"), (9, "ALTO"), (4, "MEDIO"))
@@ -260,7 +261,7 @@ def problemas_de_entrega(riesgos):
     citados = tests_citados(riesgos)
     existentes = tests_existentes()
     for nombre in sorted(citados - existentes):
-        problemas.append(f"La evidencia cita {nombre}, que no existe en src/test_*.py")
+        problemas.append(f"La evidencia cita {nombre}, que no existe en src/ ni en archivo/src/")
     con_codigo = sum(bool(re.search(r"\w\.py\b", r.get("mitigacion", ""))) for r in riesgos)
     if con_codigo < 2:
         problemas.append("Menos de 2 mitigaciones apuntan a algo construido (con su archivo .py).")
@@ -275,7 +276,7 @@ def tests_citados(riesgos):
 
 def tests_existentes(carpeta=CARPETA_SRC):
     nombres = set()
-    for archivo in Path(carpeta).glob("test_*.py"):
+    for archivo in [*Path(carpeta).glob("test_*.py"), *(RAIZ_REPO / "archivo" / "src").glob("test_*.py")]:
         nombres |= set(re.findall(r"^def (test_\w+)", archivo.read_text(encoding="utf-8"), re.M))
     return nombres
 

@@ -4,7 +4,7 @@ Mismo código que el ejemplo de referencia; cambian las horas y la lista de func
 son estimaciones del 30-11-2026: RF-02, RF-03 y RF-04 ya existen como herramientas o servicio,
 así que solo hay que exponerlas.
 
-    python src/presupuesto_alcance.py
+    python archivo/src/presupuesto_alcance.py
 """
 # Tareas con tecnologia que nunca usaste cuestan mas de lo que parece
 FACTOR_NOVEDAD = 1.5

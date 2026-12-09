@@ -23,7 +23,7 @@ El diagrama inicial (el de la solución final está en `diagrama_arquitectura.pn
 
 ## Comparación de candidatos
 
-- Estas son las preguntas y condiciones con las cuales se midieron los tres modelos (script: [`src/comparar_modelos.py`](../src/comparar_modelos.py)):
+- Estas son las preguntas y condiciones con las cuales se midieron los tres modelos (script: [`archivo/src/comparar_modelos.py`](../archivo/src/comparar_modelos.py)):
 
 * Preguntas y/o condiciones:
 

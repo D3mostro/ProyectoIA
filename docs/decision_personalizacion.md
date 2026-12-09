@@ -1,9 +1,9 @@
 # Decisión de personalización: asistente de astroturismo en Chile
 
 Fecha: lunes 23 de noviembre de 2026
-Método: las cinco preguntas de decisión de personalización, corrido con [`src/decision.py`](../src/decision.py) antes de redactar este documento. Umbrales: los de la tabla de referencia del método, salvo una desviación justificada en la pregunta 1.
+Método: las cinco preguntas de decisión de personalización, corrido con [`archivo/src/decision.py`](../archivo/src/decision.py) antes de redactar este documento. Umbrales: los de la tabla de referencia del método, salvo una desviación justificada en la pregunta 1.
 
-El método se corrió sobre los dos casos candidatos del proyecto: el **asistente** que responde preguntas (flujo RAG) y el **enrutador**, es decir, la elección de herramienta del agente, que es el caso que se preparó para PEFT con `src/dataset_tuning.py`.
+El método se corrió sobre los dos casos candidatos del proyecto: el **asistente** que responde preguntas (flujo RAG) y el **enrutador**, es decir, la elección de herramienta del agente, que es el caso que se preparó para PEFT con `archivo/src/dataset_tuning.py`.
 
 ## 1. El problema
 
@@ -19,7 +19,7 @@ El método se corrió sobre los dos casos candidatos del proyecto: el **asistent
 |---|---|---|---|
 | `informacion_cambia_seguido` | **True** | False | Asistente: revisé las fuentes oficiales el 23-11-2026 (detalle abajo). Hubo cambios fechados en septiembre y en octubre de 2026, y ESO abre reservas por trimestre. Enrutador: las 5 intenciones y las 4 herramientas no han cambiado desde que se creó el agente. |
 | `problema_de_formato_o_tono` | False | False | Asistente: muestra de 20 respuestas reales (`muestra_formato.jsonl`, 23-11-2026, k = 3, colección `astroturismo_real`), revisada con `src/muestra_formato.py` y además a mano: 0 fallos de 20 (umbral: 3). Las 20 terminaron con `STOP`, ninguna salió cortada y hubo 0 citas inventadas. Las 12 que responden traen cita válida y las 8 restantes dicen que el contexto no alcanza. Enrutador: en `trazas_agente.jsonl` hay 16 turnos (4 consultas × 4 corridas) y los 16 eligen la herramienta correcta. |
-| `dataset_grande_y_de_calidad` | False | False | `src/dataset_tuning.py` tiene 15 ejemplos etiquetados (5 intenciones × 3), menos de los 200 del umbral. |
+| `dataset_grande_y_de_calidad` | False | False | `archivo/src/dataset_tuning.py` tiene 15 ejemplos etiquetados (5 intenciones × 3), menos de los 200 del umbral. |
 | `presupuesto_limitado_o_iterar_rapido` | True | True | Sin Google Cloud puedo costear **0 entrenamientos**: la Gemini API con API key no ofrece modelos con tuning (documentación oficial, verificado al preparar el dataset), y la única vía, Vertex AI, exige un proyecto de Google Cloud con facturación, que descarté. |
 | `necesita_multiples_variantes` | False | False | Un solo asistente, en español, con el mismo comportamiento para todos. Desde el 27-11-2026 el usuario objetivo es uno solo, el turista o la familia (ver la actualización al final), así que la respuesta se refuerza. |
 
@@ -54,13 +54,13 @@ Resultado: hubo cambios fechados en septiembre y en octubre de 2026. En noviembr
 **Elijo RAG, el que ya está construido, y no aplico PEFT ni fine-tuning en este proyecto.**
 
 - **Asistente:** RAG gana 5 a 1 y ninguna respuesta lo mueve. Lo que le falta al modelo es información actualizada, y eso solo lo resuelve una técnica que se actualiza sin reentrenar.
-- **Enrutador:** aquí el puntaje no se puede leer de forma literal. RAG gana 2 a 1 solo por los puntos de la pregunta de presupuesto, pero el enrutador no tiene un problema de conocimiento que RAG resuelva. La lectura honesta es que **no hay nada que personalizar**: la llamada a herramientas (`create_tool_calling_agent`) ya acierta en 16 de 16 turnos. El empate a tres en cero de la sensibilidad lo confirma: cuando no hay problema, el método no tiene una opción "no personalizar" y lo muestra como empate. Por eso el dataset de 15 ejemplos de `src/dataset_tuning.py` queda como **conjunto de regresión**: sirve para detectar si un cambio de modelo o de prompt rompe la elección de herramienta, pero no como dataset de entrenamiento.
+- **Enrutador:** aquí el puntaje no se puede leer de forma literal. RAG gana 2 a 1 solo por los puntos de la pregunta de presupuesto, pero el enrutador no tiene un problema de conocimiento que RAG resuelva. La lectura honesta es que **no hay nada que personalizar**: la llamada a herramientas (`create_tool_calling_agent`) ya acierta en 16 de 16 turnos. El empate a tres en cero de la sensibilidad lo confirma: cuando no hay problema, el método no tiene una opción "no personalizar" y lo muestra como empate. Por eso el dataset de 15 ejemplos de `archivo/src/dataset_tuning.py` queda como **conjunto de regresión**: sirve para detectar si un cambio de modelo o de prompt rompe la elección de herramienta, pero no como dataset de entrenamiento.
 
 Por qué descarto PEFT y fine-tuning aunque el dataset quedó preparado:
 
 1. No hay evidencia del problema que resolverían: 0 fallos de formato en 16 turnos del enrutador.
 2. Aunque la hubiera, hoy no puedo ejecutarlos: 0 entrenamientos posibles sin Google Cloud.
-3. Si el formato llegara a fallar, la alternativa más barata no está entre las tres opciones del método: un prompt con ejemplos (few-shot) usando los 15 ejemplos de `src/dataset_tuning.py`, o la salida estructurada de la Gemini API (JSON con un esquema y valores permitidos). Ambas iteran en segundos y no requieren entrenar.
+3. Si el formato llegara a fallar, la alternativa más barata no está entre las tres opciones del método: un prompt con ejemplos (few-shot) usando los 15 ejemplos de `archivo/src/dataset_tuning.py`, o la salida estructurada de la Gemini API (JSON con un esquema y valores permitidos). Ambas iteran en segundos y no requieren entrenar.
 
 **Condición para revisar esta decisión:** volver a correr el método si, en una muestra de 20 mensajes nuevos del enrutador, 3 o más (15 %) eligen mal la herramienta o devuelven una salida inválida, y además la salida estructurada no lo corrige.
 

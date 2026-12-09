@@ -13,7 +13,7 @@ chroma_db
 *.log
 descartes.txt
 src/test_*.py
-prompts
+archivo
 registros
 interfaz
 frontend

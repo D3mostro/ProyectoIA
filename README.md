@@ -232,7 +232,7 @@ La matriz con los 9 riesgos, su riesgo residual, mitigación y evidencia está e
 python -m pytest -q
 ```
 
-605 pruebas pasan (09-12-2026); en un clon limpio, sin el corpus turístico ni las efemérides `data/de421.bsp`, se omiten 3. Usan dobles y mocks: no llaman a la API ni gastan cuota. Viven en `src/test_*.py` (una por módulo), `tests/test_api.py` (tabla de casos de la API) y `tests/parciales/` (componentes aislados).
+605 pruebas pasan (09-12-2026); en un clon limpio, sin el corpus turístico ni las efemérides `data/de421.bsp`, se omiten 3. Usan dobles y mocks: no llaman a la API ni gastan cuota. Viven en `src/test_*.py` (una por módulo), `tests/test_api.py` (tabla de casos de la API), `tests/parciales/` (componentes aislados) y `archivo/src/` (scripts de experimentación).
 
 | Evidencia | Dónde | Cómo se regenera |
 |---|---|---|
@@ -259,6 +259,7 @@ python -m pytest -q
 ├── corpus/                 # Documentos de la aplicación incluidos en el repositorio
 ├── data/                   # Efemérides de Skyfield (se descargan al construir la imagen)
 ├── tests/                  # Tabla de casos de la API y pruebas parciales
+├── archivo/                # Scripts de experimentación previos y sus pruebas (la app no los usa)
 ├── docs/                   # Ficha, diagrama, decisiones, matrices y registros de evidencia
 ├── registro_prompts.json   # Versiones del prompt y la activa
 ├── casos.py, escenarios.py # Casos de la API y escenarios de punta a punta

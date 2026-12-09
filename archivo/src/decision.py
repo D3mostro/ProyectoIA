@@ -5,8 +5,8 @@ astroturismo, muestra el análisis de sensibilidad (una respuesta cambiada a la 
 esqueleto de docs/decision_personalizacion.md. El documento final se completa a mano.
 
 Uso (desde la raíz del repo):
-    python src/decision.py              # imprime puntajes y sensibilidad
-    python src/decision.py --esqueleto  # además escribe docs/decision_personalizacion_esqueleto.md
+    python archivo/src/decision.py              # imprime puntajes y sensibilidad
+    python archivo/src/decision.py --esqueleto  # además escribe docs/decision_personalizacion_esqueleto.md
 
 Solo Python estándar: no llama a ninguna API ni gasta cuota.
 
@@ -31,7 +31,7 @@ PREGUNTAS = (
     "necesita_multiples_variantes",
 )
 
-RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+RAIZ = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # raíz del repo
 RUTA_ESQUELETO = os.path.join(RAIZ, "docs", "decision_personalizacion_esqueleto.md")
 
 
@@ -132,7 +132,7 @@ CASOS = {
             # Muestra de 20 (muestra_formato.jsonl, 23-11-2026): 0 fallos, umbral 3.
             # Ver src/muestra_formato.py.
             "problema_de_formato_o_tono": False,
-            # 15 ejemplos etiquetados en src/dataset_tuning.py (< 200).
+            # 15 ejemplos etiquetados en archivo/src/dataset_tuning.py (< 200).
             "dataset_grande_y_de_calidad": False,
             # 0 entrenamientos costeables: sin Google Cloud no hay tuning en la Gemini API.
             "presupuesto_limitado_o_iterar_rapido": True,

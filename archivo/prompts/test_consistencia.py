@@ -5,8 +5,9 @@ from datetime import date
 from pathlib import Path
 
 # El código del proyecto vive en src/: se agrega al path para poder importarlo
-RAIZ = Path(__file__).resolve().parent.parent
+RAIZ = Path(__file__).resolve().parents[2]  # raíz del repo
 sys.path.insert(0, str(RAIZ / "src"))
+sys.path.insert(0, str(RAIZ / "archivo" / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from consumir_gemini import MODELO, armar_peticion, extraer_texto, parsear_respuesta_json
