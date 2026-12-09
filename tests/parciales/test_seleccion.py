@@ -1,4 +1,4 @@
-"""Bloque 39, componente "seleccionar_chunks": elige los k chunks y limita las fichas de oferentes."""
+"""Componente "seleccionar_chunks": elige los k chunks y limita las fichas de oferentes."""
 import servicio  # noqa: F401  (agrega src/ al path)
 from langchain_core.documents import Document
 

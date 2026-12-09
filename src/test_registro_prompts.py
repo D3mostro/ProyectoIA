@@ -82,8 +82,8 @@ def test_prompts_actuales_salen_del_codigo_real():
     assert len({rp.huella_prompt(v) for v in (v1, v2, v3)}) == 3
 
 
-def test_version_3_es_la_del_b31_mas_la_regla_del_lugar():
-    """Gate 2 (28-11): v3 conserva todo el B31 (anti-inyección, citas [n]) y solo agrega la regla."""
+def test_version_3_es_la_2_mas_la_regla_del_lugar():
+    """v3 conserva todo la v2 (anti-inyección, citas [n]) y solo agrega la regla."""
     logging_rag = pytest.importorskip("logging_rag")
     (_, _, _), (v2, _, _), (v3, nota, origen) = rp.prompts_actuales(SRC)
     sistema2, usuario2 = rp.separar_prompt(v2)
@@ -104,7 +104,7 @@ def test_leer_constante_suma_exige_base_mas_texto(tmp_path):
 
 def test_huella_coincide_con_la_que_loguea_logging_rag():
     logging_rag = pytest.importorskip("logging_rag")
-    texto = rp.texto_prompt_b31(logging_rag.PROMPT_SISTEMA, logging_rag.PLANTILLA_USUARIO)
+    texto = rp.texto_prompt(logging_rag.PROMPT_SISTEMA, logging_rag.PLANTILLA_USUARIO)
     assert logging_rag.HUELLA_PROMPT == rp.huella_prompt(texto) == logging_rag.huella(texto)
 
 
@@ -116,8 +116,8 @@ def test_main_registra_las_versiones_del_codigo(tmp_path, capsys):
     assert "huellas distintas? True" in capsys.readouterr().out
 
 
-def test_separar_prompt_es_inverso_de_texto_b31():
-    assert rp.separar_prompt(rp.texto_prompt_b31("S", "U {contexto} {pregunta}")) == ("S", "U {contexto} {pregunta}")
+def test_separar_prompt_es_inverso_de_texto_prompt():
+    assert rp.separar_prompt(rp.texto_prompt("S", "U {contexto} {pregunta}")) == ("S", "U {contexto} {pregunta}")
     assert rp.separar_prompt("solo usuario {contexto}") == ("", "solo usuario {contexto}")
 
 
@@ -130,7 +130,7 @@ def test_prompt_activo_exige_activacion_y_placeholders(tmp_path):
     registro.activar(rp.NOMBRE_PROMPT, sin["huella"], "G", "x")
     with pytest.raises(ValueError, match="contexto"):
         rp.prompt_activo(archivo=archivo)
-    ok = registro.registrar(rp.NOMBRE_PROMPT, rp.texto_prompt_b31("S", "C {contexto} P {pregunta}"), "G", "y")
+    ok = registro.registrar(rp.NOMBRE_PROMPT, rp.texto_prompt("S", "C {contexto} P {pregunta}"), "G", "y")
     registro.activar(rp.NOMBRE_PROMPT, ok["huella"], "G", "y")
     assert rp.prompt_activo(archivo=archivo) == (ok["huella"], "S", "C {contexto} P {pregunta}")
 

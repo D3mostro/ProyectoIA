@@ -1,4 +1,4 @@
-"""Bloque 40: escenarios de extremo a extremo del planificador de astroturismo.
+"""Escenarios de extremo a extremo del planificador de astroturismo.
 
 Cada escenario es una pregunta (o una noche) y lo que se espera, escrito ANTES de ejecutar. Se
 ejecutan con `python ejecutar_escenarios.py` contra la composición en modo simulado
@@ -11,7 +11,7 @@ Tipos de escenario:
 Claves: id, categoria, descripcion, tipo, estado (HTTP esperado), contiene, no_contiene (opcional),
 fuentes (opcional: solo se compara si está) y la entrada (pregunta, o lugar y fecha).
 
-Diferencias con la página (el servicio es otro, no el asistente de soporte):
+Diferencias con el ejemplo de referencia (el servicio es otro, no el asistente de soporte):
 - En modo simulado el modelo es falso y el índice usa embeddings falsos: la respuesta siempre dice
   "[SIMULADO]" y la fuente citada no depende del sentido de la pregunta. Por eso las preguntas
   normales solo exigen estado 200 y "estado":"ok", y lo que sí se mide con contenido es lo que

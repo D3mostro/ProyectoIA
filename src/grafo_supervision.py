@@ -1,21 +1,21 @@
-"""Bloque 32 (Core), Paso 2: punto de supervisión humana para activar una versión de prompt.
+"""Punto de supervisión humana para activar una versión de prompt.
 
 Grafo de LangGraph: proponer -> supervisar (interrupt) -> aplicar. Nada se activa hasta que
 una persona responda con Command(resume=True). Con Command(resume=False) se mantiene la
 versión anterior. La activación aprobada queda escrita en `registro_prompts.json`.
 
-Diferencias con el código de la página y de la profesora (fallos verificados):
-- La página y la profesora guardan `aprobado = decision` sin revisar el tipo. Un
+Diferencias con los ejemplos de referencia (fallos verificados):
+- Los ejemplos de referencia guardan `aprobado = decision` sin revisar el tipo. Un
   Command(resume="no") es un texto no vacío, o sea verdadero, y despliega. Aquí solo el booleano
   True aprueba; cualquier otro valor cuenta como rechazo y queda anotado en el estado.
-- El nodo "proponer" de la página no hace nada. Aquí revisa que la huella exista en el registro
+- El nodo "proponer" del ejemplo de referencia no hace nada. Aquí revisa que la huella exista en el registro
   (el supervisor no debe ver una versión imposible) y arma el diff contra la versión activa.
-  La lección pide revisar el diff antes de aprobar, pero su interrupt solo muestra la huella.
-- "aplicar" de la página solo imprime. Aquí llama a RegistroDePrompts.activar, con aprobador.
-- `resolver` (idea de la lección y de la profesora) revisa get_state antes de reanudar, para
+  El ejemplo de referencia pide revisar el diff antes de aprobar, pero su interrupt solo muestra la huella.
+- "aplicar" del ejemplo de referencia solo imprime. Aquí llama a RegistroDePrompts.activar, con aprobador.
+- `resolver` revisa get_state antes de reanudar, para
   no aprobar algo que nadie revisó ni aprobar dos veces la misma solicitud. Además exige bool.
 - Proponer la huella que ya está activa no pide aprobación: no hay nada que decidir.
-- Ideas del repo del ayudante: `resolver` exige la huella que la persona revisó (no se aprueba
+- `resolver` exige la huella que la persona revisó (no se aprueba
   una versión distinta a la del diff) y "aplicar" vuelve a leer el registro y se niega a
   activar si la versión activa cambió mientras se esperaba la aprobación.
 
@@ -145,7 +145,7 @@ def demo():
     with tempfile.TemporaryDirectory() as carpeta:
         registro = RegistroDePrompts(Path(carpeta) / "registro_demo.json")
         v1, v2, *_ = registrar_actuales(registro)
-        registro.activar(NOMBRE_PROMPT, v1["huella"], "German", "estado inicial (Bloque 26)")
+        registro.activar(NOMBRE_PROMPT, v1["huella"], "German", "estado inicial")
         app = construir_grafo(registro)
 
         print("1) rechazo de", v2["huella"])
@@ -171,7 +171,7 @@ def demo():
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description="Punto de supervisión para activar un prompt (B32).")
+    parser = argparse.ArgumentParser(description="Punto de supervisión para activar un prompt.")
     parser.add_argument("--demo", action="store_true", help="aprobación y rechazo con registro temporal")
     parser.add_argument("--huella", help="huella registrada que se propone activar")
     parser.add_argument("--aprobar", choices=["s", "n"], help="respuesta del supervisor")

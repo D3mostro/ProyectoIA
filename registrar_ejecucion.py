@@ -1,11 +1,11 @@
-"""Bloque 41: genera docs/registro_ejecucion.md con la evidencia de una corrida.
+"""Genera docs/registro_ejecucion.md con la evidencia de una corrida.
 
     python registrar_ejecucion.py
 
 Necesita la composición en marcha (modo simulado, ver ejecutar_escenarios.py) y el código confirmado
 en git. Escribe solo la zona automática (entre AUTO:INICIO y AUTO:FIN): lo que escribas fuera se conserva.
 
-Diferencias con la página:
+Diferencias con el ejemplo de referencia:
 - Los componentes son los de este proyecto, y cada modo (real, simulado) lo declara COMPONENTES.
 - Lee la salida de git, Docker y pytest como UTF-8 (en Windows `text=True` usa cp1252).
 - Ninguna pieza usó respaldo: el modelo real ya existe (se probó con la API real) y el modo simulado es

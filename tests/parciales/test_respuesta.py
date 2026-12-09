@@ -1,4 +1,4 @@
-"""Bloque 39, componente "ejecutar_servicio": convierte el resultado del flujo en texto, fuentes y estado.
+"""Componente "ejecutar_servicio": convierte el resultado del flujo en texto, fuentes y estado.
 
 El doble reemplaza a `procesar_consulta` (recuperación + modelo), que es lo que se aísla.
 """

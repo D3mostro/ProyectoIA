@@ -1,4 +1,4 @@
-"""Bloque 36: ejecuta la tabla de casos.py contra el servicio en marcha, con un cliente HTTP real.
+"""Ejecuta la tabla de casos.py contra el servicio en marcha, con un cliente HTTP real.
 
     uvicorn servicio.main:app --reload           # en otra terminal
     python cliente_externo.py                    # http://127.0.0.1:8000 por omisión
@@ -7,7 +7,7 @@
 Con el servicio real, V-01 gasta 1 embedding y 1 llamada a Gemini; V-04 y I-11 llaman a
 Open-Meteo. Para probar sin cuota, arranca el servicio con SERVICIO_SIMULADO=1.
 
-Diferencias con la página: la comprobación previa de /salud dice en qué modo está el servicio
+Diferencias con el ejemplo de referencia: la comprobación previa de /salud dice en qué modo está el servicio
 (real o simulado) y con qué colección, para no confundir una corrida simulada con una real.
 """
 import sys

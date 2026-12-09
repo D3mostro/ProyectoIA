@@ -1,4 +1,4 @@
-"""Bloque 28: registro de latencia y costo, sin red (embeddings falsos, Chroma en tmp_path, API simulada)."""
+"""Registro de latencia y costo, sin red (embeddings falsos, Chroma en tmp_path, API simulada)."""
 import json
 
 import pytest
@@ -172,9 +172,9 @@ def test_resumen_por_k_ignora_errores_y_pruebas(vectorstore):
     assert resumen[6]["tokens_entrada_prom"] > resumen[3]["tokens_entrada_prom"]
 
 
-def test_preguntas_por_defecto_son_del_conjunto_b27():
-    preguntas_b27 = {c["pregunta"] for c in CASOS_EVALUACION + CASOS_TURISTA}
-    assert set(PREGUNTAS_POR_DEFECTO) <= preguntas_b27 and len(PREGUNTAS_POR_DEFECTO) >= 3
+def test_preguntas_por_defecto_son_del_conjunto_de_evaluacion():
+    preguntas_evaluacion = {c["pregunta"] for c in CASOS_EVALUACION + CASOS_TURISTA}
+    assert set(PREGUNTAS_POR_DEFECTO) <= preguntas_evaluacion and len(PREGUNTAS_POR_DEFECTO) >= 3
 
 
 def test_argumentos():
@@ -189,7 +189,7 @@ def test_argumentos():
 def test_gitignore_ignora_comentarios_y_nombres_parecidos(tmp_path):
     gi = tmp_path / ".gitignore"
     gi.write_text("# vectorstore/\nvectorstore_ejemplo/\n.env\n", encoding="utf-8")
-    assert "vectorstore" not in entradas_gitignore(gi)  # la página aquí daba OK
+    assert "vectorstore" not in entradas_gitignore(gi)  # el ejemplo de referencia aquí daba OK
 
 
 def test_preflight_detecta_falsos_ok_de_la_pagina(tmp_path):
@@ -216,7 +216,7 @@ def test_preflight_marca_jsonl_roto(tmp_path):
     assert any("[2]" in p for p in problemas)
 
 
-def test_preflight_b32_frena_observatorios_vencidos_y_pii(tmp_path):
+def test_preflight_frena_observatorios_vencidos_y_pii(tmp_path):
     from datetime import date
     (tmp_path / ".gitignore").write_text(".env\nvectorstore/\n", encoding="utf-8")
     obs = tmp_path / "obs"
@@ -229,7 +229,7 @@ def test_preflight_b32_frena_observatorios_vencidos_y_pii(tmp_path):
     assert any("trazas_agente.jsonl" in p and "correo" in p for p in problemas)
 
 
-def test_b32_usa_el_prompt_activo_con_system_instruction(vectorstore):
+def test_usa_el_prompt_activo_con_system_instruction(vectorstore):
     from registro_prompts import prompt_activo
     enviados = []
     base = api_falsa()
@@ -245,7 +245,7 @@ def test_b32_usa_el_prompt_activo_con_system_instruction(vectorstore):
     assert enviados[0]["contents"][0]["parts"][0]["text"].startswith(activo.plantilla.split("{contexto}")[0])
 
 
-def test_gate2_pregunta_libre_no_se_guarda_en_texto(tmp_path):
+def test_pregunta_libre_no_se_guarda_en_texto(tmp_path):
     from registro_rag import para_guardar, preguntas_de_evaluacion
     libre = {"pregunta": "Soy Ana, ana@correo.cl", "respuesta": "Hola Ana", "k": 3, "costo_usd": 0.1}
     limpio = para_guardar(libre)
@@ -255,7 +255,7 @@ def test_gate2_pregunta_libre_no_se_guarda_en_texto(tmp_path):
     assert para_guardar({"pregunta": conocida, "respuesta": "x"})["pregunta"] == conocida
 
 
-def test_gate2_las_preguntas_por_defecto_y_de_muestra_se_conservan():
+def test_las_preguntas_por_defecto_y_de_muestra_se_conservan():
     from casos_evaluacion import PREGUNTAS_FAMILIA
     from muestra_formato import consultas_de_la_muestra
     from registro_rag import preguntas_de_evaluacion
@@ -263,9 +263,9 @@ def test_gate2_las_preguntas_por_defecto_y_de_muestra_se_conservan():
     assert set(PREGUNTAS_POR_DEFECTO) | set(consultas_de_la_muestra()) | set(PREGUNTAS_FAMILIA) <= conocidas
 
 
-# ---- Gate 2 (27-11): filtro de inyección y sinónimos también en el registro del B28 ----
+# ---- Filtro de inyección y sinónimos también en el registro de latencia y costo ----
 
-def test_gate2_registro_bloquea_inyeccion_sin_gastar_api(vectorstore):
+def test_registro_bloquea_inyeccion_sin_gastar_api(vectorstore):
     llamadas = []
 
     class EmbeddingsQueAnotan:
@@ -279,7 +279,7 @@ def test_gate2_registro_bloquea_inyeccion_sin_gastar_api(vectorstore):
     assert [r["etapa_error"] for r in registros] == ["filtro_inyeccion", "filtro_inyeccion"]
 
 
-def test_gate2_registro_embebe_la_consulta_con_sinonimos(vectorstore):
+def test_registro_embebe_la_consulta_con_sinonimos(vectorstore):
     vistas = []
 
     class EmbeddingsQueAnotan:

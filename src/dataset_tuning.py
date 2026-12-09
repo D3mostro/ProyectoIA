@@ -1,10 +1,10 @@
-"""Bloque 29 (actividad práctica): dataset validado para personalización con PEFT.
+"""Dataset validado para personalización con PEFT.
 
 Tarea de comportamiento (no de conocimiento): clasificar el mensaje libre de un usuario de la
 app de astroturismo en un JSON fijo con dos claves:
 - "intencion": qué pide el usuario.
-- "herramienta": la herramienta del agente (Bloques 21 a 23) que corresponde, "buscar_en_corpus"
-  si la respuesta sale del flujo RAG (Bloques 24 a 28), o null si no corresponde ninguna.
+- "herramienta": la herramienta del agente que corresponde, "buscar_en_corpus"
+  si la respuesta sale del flujo RAG, o null si no corresponde ninguna.
 
 El modelo ya sabe qué es una fase lunar o una reserva. Lo que falta es que responda siempre
 con el mismo formato y las mismas etiquetas: es un caso de tuning/PEFT, no de RAG.
@@ -13,10 +13,10 @@ Pasos de la entrega: 1) dataset, 2) balance, 3) validación (más la prueba con 
 Todo corre local, sin API y sin costo. No se envía ningún trabajo de tuning: la Gemini API ya
 no ofrece modelos con tuning y la única vía es Vertex AI (Google Cloud con facturación).
 
-Diferencias con el código de la página (fallos verificados con google-genai):
-- La página solo revisa que las claves existan. Aquí además se exige que el output sea un
+Diferencias con el código del ejemplo de referencia (fallos verificados con google-genai):
+- El ejemplo de referencia solo revisa que las claves existan. Aquí además se exige que el output sea un
   objeto JSON, que tenga exactamente las claves esperadas, que cada valor esté en la lista de
-  etiquetas permitidas y que la herramienta corresponda a la intención. En la página pasan una
+  etiquetas permitidas y que la herramienta corresponda a la intención. En el ejemplo de referencia pasan una
   categoría mal escrita ("rde"), un valor vacío y un output que es solo un string JSON
   (`in` busca un substring), y un output numérico revienta con TypeError.
 - Exige que cada output esté escrito en forma canónica (mismo orden de claves y espacios):

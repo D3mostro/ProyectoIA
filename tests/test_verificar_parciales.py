@@ -1,4 +1,4 @@
-"""Bloque 39: las reglas de aislamiento de verificar_parciales.py detectan las formas de leer el entorno real."""
+"""Las reglas de aislamiento de verificar_parciales.py detectan las formas de leer el entorno real."""
 import re
 import sys
 from pathlib import Path

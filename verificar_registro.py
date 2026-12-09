@@ -1,4 +1,4 @@
-"""Bloque 41: verifica el registro de la ejecución completa (docs/registro_ejecucion.md).
+"""Verifica el registro de la ejecución completa (docs/registro_ejecucion.md).
 
     python verificar_registro.py
 
@@ -6,7 +6,7 @@ No necesita la solución levantada: comprueba el documento, no la composición. 
 REG-1 estructura, REG-2 secciones manuales escritas, REG-3 commit vigente, REG-4 cifras coherentes,
 REG-5 respaldos declarados y REG-6 sin secretos.
 
-Diferencia con la página: git se lee como UTF-8 (en Windows `text=True` usa cp1252).
+Diferencia con el ejemplo de referencia: git se lee como UTF-8 (en Windows `text=True` usa cp1252).
 """
 import re
 import subprocess

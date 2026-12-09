@@ -31,7 +31,7 @@ def construir_paso_clasificacion(modelo):
         "lugar, evento, equipo o logistica. Responde solo con la palabra.\n\n"
         "Consulta: {consulta}"
     )
-    # strip("."): el curso solo usa strip().lower(), pero "equipo." (con punto) no coincidiría con ninguna ruta.
+    # strip("."): el ejemplo de referencia solo usa strip().lower(), pero "equipo." (con punto) no coincidiría con ninguna ruta.
     return plantilla | modelo | StrOutputParser() | (lambda texto: texto.strip().strip(".").lower())
 
 
@@ -47,7 +47,7 @@ def construir_ruta_segura(ruta):
 
 
 class CapturadorError(BaseCallbackHandler):
-    # Adoptado del código de la profesora (Bloque 20): registra el error de cualquier paso, incluida la
+    # Registra el error de cualquier paso, incluida la
     # clasificación, antes de que un fallback lo tape. Se dispara una vez por cada Runnable anidado que falla,
     # así que un solo error puede dejar varias líneas en el log.
     def on_chain_error(self, error: BaseException, **kwargs):
@@ -60,7 +60,7 @@ manejador_error = CapturadorError()
 def procesar_consulta_segura(cadena, consulta, session_id=None):
     # Red de seguridad final: cubre también lo que ningún fallback de ruta alcanza (p. ej. la clasificación).
     config = {"callbacks": [manejador_error]}
-    if session_id is not None:  # solo el agente con memoria (B22) usa session_id
+    if session_id is not None:  # solo el agente con memoria usa session_id
         config["configurable"] = {"session_id": session_id}
     try:
         return cadena.invoke({"consulta": consulta}, config=config)
@@ -112,7 +112,7 @@ def construir_cadena_con_enrutamiento(
 
 
 if __name__ == "__main__":
-    # Log a archivo con fecha (adoptado del código de la profesora). error.log queda fuera de Git por "*.log".
+    # Log a archivo con fecha. error.log queda fuera de Git por "*.log".
     # Sin force=True: basicConfig solo corre aquí, al ejecutar el script, no al importar el módulo.
     logging.basicConfig(
         level=logging.WARNING,
@@ -123,7 +123,7 @@ if __name__ == "__main__":
         encoding="utf-8",
     )
     load_dotenv()
-    # Sin temperature: gemini-3.5-flash-lite la ignora (ver README, Bloque 18).
+    # Sin temperature: gemini-3.5-flash-lite la ignora (probado al elegir el modelo).
     # timeout: with_fallbacks solo reacciona a excepciones, no a esperas; así una demora se vuelve excepción.
     modelo = ChatGoogleGenerativeAI(model=MODELO, timeout=30)
     cadena = construir_cadena_con_enrutamiento(

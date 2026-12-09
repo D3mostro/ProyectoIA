@@ -1,4 +1,4 @@
-"""Bloques 35 y 36: el servicio FastAPI responde con su contrato y traduce los errores a 404, 422
+"""El servicio FastAPI responde con su contrato y traduce los errores a 404, 422
 o 503 con el formato común {"codigo", "mensaje"} (la tabla de casos está en tests/test_api.py).
 
 No gasta cuota: /consulta usa el modo simulado de servicio_rag (embeddings y modelo falsos) y

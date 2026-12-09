@@ -1,4 +1,4 @@
-"""Bloque 40: ejecuta los escenarios de extremo a extremo por la interfaz, como una persona.
+"""Ejecuta los escenarios de extremo a extremo por la interfaz, como una persona.
 
     python ejecutar_escenarios.py [--dos-veces]
 
@@ -10,7 +10,7 @@ Necesita la composición en marcha. Para no gastar cuota de Gemini se levanta en
 no basta: Compose la toma igual del .env, así que el contenedor puede tener tu clave. En modo
 simulado no se usa: embeddings y modelo son falsos y no se llama a Gemini.)
 
-Diferencias con la página:
+Diferencias con el ejemplo de referencia:
 - No tiene la opción --destino api: la API de este proyecto no tiene una ruta equivalente a /noche
   (la interfaz une /luna y /nubes). Para mirar la API sola, usa verificar_servicio.py o /docs.
 - Cada escenario es de tipo "pregunta" o "noche" (ver escenarios.py).

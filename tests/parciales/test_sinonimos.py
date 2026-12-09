@@ -1,4 +1,4 @@
-"""Bloque 39, componente "consulta_para_buscar": agrega el vocabulario del corpus a la consulta."""
+"""Componente "consulta_para_buscar": agrega el vocabulario del corpus a la consulta."""
 import servicio  # noqa: F401  (agrega src/ al path)
 
 from recuperacion import consulta_para_buscar

@@ -1,4 +1,4 @@
-"""Bloque 35: verifica el servicio contra los criterios de aceptación de docs/ficha_diseno_funcional.md.
+"""Verifica el servicio contra los criterios de aceptación de docs/ficha_diseno_funcional.md.
 
 Usa el cliente de pruebas de FastAPI (sin levantar servidor). Cada comprobación devuelve
 (se_cumplió, evidencia), y una excepción cuenta como fallo con el error como evidencia.
@@ -6,7 +6,7 @@ Usa el cliente de pruebas de FastAPI (sin levantar servidor). Cada comprobación
     python verificar_servicio.py              # real: 2 embeddings + 2 llamadas a Gemini, y Open-Meteo
     python verificar_servicio.py --simulado   # sin API: solo lo que no depende de Gemini ni de internet
 
-Diferencias con la página: los criterios son los de la ficha del proyecto (CA-01 a CA-08), la
+Diferencias con el ejemplo de referencia: los criterios son los de la ficha del proyecto (CA-01 a CA-08), la
 consulta de CA-01 se reutiliza en CA-02 para no gastar dos veces, y el modo --simulado deja
 probar la estructura sin clave ni cuota.
 """

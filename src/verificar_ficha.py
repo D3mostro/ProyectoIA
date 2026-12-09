@@ -1,9 +1,9 @@
-"""Bloque 33: verifica las secciones 1 a 3 de docs/ficha_diseno_funcional.md.
+"""Verifica las secciones 1 a 3 de docs/ficha_diseno_funcional.md.
 
-Código de la página con estos cambios (fallos comprobados el 25-11 y el 30-11):
+Código del ejemplo de referencia con estos cambios (fallos comprobados el 25-11 y el 30-11):
 - Rutas desde la raíz del repo (como preflight.py): funciona desde cualquier carpeta y en pytest.
-- El diagrama debe ser un PNG o JPG real y no vacío: la página aceptaba un archivo de 0 bytes.
-- Un RF escrito dos veces es un error: la página lo contaba una vez (dict) sin avisar.
+- El diagrama debe ser un PNG o JPG real y no vacío: el ejemplo de referencia aceptaba un archivo de 0 bytes.
+- Un RF escrito dos veces es un error: el ejemplo de referencia lo contaba una vez (dict) sin avisar.
 
     python src/verificar_ficha.py
 """

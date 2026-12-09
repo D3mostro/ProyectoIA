@@ -37,7 +37,7 @@ SEGUNDOS_PARA_APROBAR = 300
 DIAS_PRONOSTICO = 16
 MAXIMO_PERSONAS = 20
 AVISO_SIMULADA = "RESERVA SIMULADA (no se reservó nada real): "
-# Sale de la revisión de trazas del B23: con Open-Meteo en error, el agente afirmó un clima "histórico".
+# Sale de la revisión de trazas del agente: con Open-Meteo en error, el agente afirmó un clima "histórico".
 REGLA_OBSERVACIONES = (
     "Si una herramienta devuelve un error o no trae datos, dilo tal cual y no lo completes "
     "con conocimiento general ni con datos históricos. Cuando uses herramientas, afirma solo "
@@ -122,15 +122,15 @@ class ArgumentosPronostico(BaseModel):
 
 
 class PronosticoInvalido(ValueError):
-    """Lugar, fecha o rango que no se pueden consultar (B35: la API lo devuelve como 422)."""
+    """Lugar, fecha o rango que no se pueden consultar (la API lo devuelve como 422)."""
 
 
 class LugarDesconocido(PronosticoInvalido):
-    """Lugar sin coordenadas (B36: la API lo devuelve como 404; la herramienta lo trata igual que antes)."""
+    """Lugar sin coordenadas (la API lo devuelve como 404; la herramienta lo trata igual que antes)."""
 
 
 class PronosticoNoDisponible(RuntimeError):
-    """Open-Meteo no respondió o no trae datos (B35: la API lo devuelve como 503)."""
+    """Open-Meteo no respondió o no trae datos (la API lo devuelve como 503)."""
 
 
 def coordenadas_de(lugar):
@@ -147,7 +147,7 @@ def hoy_en_chile():
 def nubosidad_promedio(lugar, fecha):
     """Nubosidad promedio (%) entre las 21:00 y las 23:59 de la noche de `fecha` (AAAA-MM-DD).
 
-    Bloque 35: sale de la herramienta `pronosticar_nubes` para que la API la reutilice con el
+    Sale de la herramienta `pronosticar_nubes` para que la API la reutilice con el
     número. Los mensajes de las excepciones son los mismos que la herramienta mostraba.
     """
     coordenadas = coordenadas_de(lugar)
@@ -204,7 +204,7 @@ def esperar_aprobacion(mensaje, tiempo_limite_segundos=None):
         tiempo_limite_segundos = SEGUNDOS_PARA_APROBAR
     # Encabezado separado con líneas en blanco: en la 1ª corrida real el aviso quedó tapado por el verbose.
     print(f"\n\n=== APROBACIÓN REQUERIDA (tienes {tiempo_limite_segundos} s; sin respuesta = no aprobada) ===")
-    # queue + hilo en vez del select() del curso: select() no funciona sobre stdin en Windows.
+    # queue + hilo en vez de select(): select() no funciona sobre stdin en Windows.
     respuestas = queue.Queue()
 
     def leer_respuesta():
@@ -228,7 +228,7 @@ def registrar_aprobacion(herramienta, argumentos, aprobado, thread_id=None):
         "herramienta": herramienta,
         "argumentos": argumentos,
         "aprobado": aprobado,
-        "thread_id": thread_id,  # Gate 2: el hilo del grafo_reserva donde quedó la decisión
+        "thread_id": thread_id,  # el hilo del grafo_reserva donde quedó la decisión
         "momento": datetime.now(timezone.utc).isoformat(),  # UTC, igual que la traza, para poder cruzarlas
     })
 
@@ -271,7 +271,7 @@ def ejecutar_reserva(observatorio, fecha, personas):
     return f"{AVISO_SIMULADA}aprobada, {personas} cupos en {observatorio} para el {fecha}."
 
 
-# Gate 2 (27-11): la reserva pasa por un grafo de LangGraph con interrupt() (grafo_reserva.py).
+# La reserva pasa por un grafo de LangGraph con interrupt() (grafo_reserva.py).
 # ejecutar_reserva solo corre si el grafo se reanuda con Command(resume=True).
 GRAFO_RESERVAS = construir_grafo_reserva(ejecutar_reserva)
 
@@ -311,7 +311,7 @@ def construir_prompt_agente():
             "Si es una pregunta general, responde directo. Reserva solo si el usuario lo pide "
             "de forma explícita. " + REGLA_OBSERVACIONES + " Responde en máximo 4 líneas.",
         ),
-        # optional=True: el ejecutor sin memoria (y sus tests del B21) sigue funcionando sin chat_history.
+        # optional=True: el ejecutor sin memoria (y sus tests) sigue funcionando sin chat_history.
         MessagesPlaceholder("chat_history", optional=True),
         ("human", "{consulta}"),
         MessagesPlaceholder("agent_scratchpad"),
@@ -361,7 +361,7 @@ def _huella(texto):
 
 
 def registrar_traza(session_id, entrada, resultado, archivo=ARCHIVO_TRAZAS):
-    # Gate 2 (no compensable 3, riesgo R2): el mensaje del turista y la respuesta pueden traer
+    # El mensaje del turista y la respuesta pueden traer
     # datos personales y este archivo se versiona. Se guardan largo y huella; las acciones
     # (herramienta, argumentos validados y observación) sí, porque son datos estructurados.
     respuesta = extraer_texto_final(resultado.get("output", ""))

@@ -18,7 +18,7 @@ Uso (desde la raíz del repo):
   donde preflight.py los bloquea). Además borra cualquier correo, RUT o celular que aparezca en
   los textos libres, con los mismos patrones de revision_corpus.py.
 - Los datos son de junio de 2026 y no traen horarios: sirven para saber qué existe y dónde,
-  no para decir a qué hora abre (riesgo ALTO de la matriz del B32).
+  no para decir a qué hora abre (riesgo ALTO de la matriz de riesgos).
 - La capa no declara licencia: uso educativo, el corpus no se sube a GitHub.
 """
 import argparse
@@ -38,7 +38,7 @@ CAPA = ("https://services1.arcgis.com/Y48mXVkXeuEquJOz/arcgis/rest/services/"
         "Oferentes_actual/FeatureServer/0")
 PORTAL = "https://astroturismo.cieloschile.cl/"
 LICENCIA = "No declarada por la fuente (capa pública de ArcGIS; uso educativo, el corpus no se sube a GitHub)"
-CABECERAS = {"User-Agent": "ProyectoIA-curso/1.0 (uso educativo)"}
+CABECERAS = {"User-Agent": "ProyectoIA/1.0 (uso educativo)"}
 CARACTERES_POR_CHUNK = 250  # chunk_size=300 menos chunk_overlap=50 de indexar_corpus.py
 
 # (campo de la capa, etiqueta en el .txt). Celular, correo, coordenadas e ids quedan fuera a propósito.

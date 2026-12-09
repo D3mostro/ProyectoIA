@@ -1,4 +1,4 @@
-"""Bloque 40, componente "detectar_inyeccion": la palanca de configuración que se ajusta con la bitácora.
+"""Componente "detectar_inyeccion": la palanca de configuración que se ajusta con la bitácora.
 
 Una pregunta con una orden para cambiar el comportamiento del asistente debe detectarse; una
 pregunta legítima que usa las mismas palabras sueltas, no.

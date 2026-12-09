@@ -1,4 +1,4 @@
-"""Bloque 40: verifica la ejecución de extremo a extremo y su bitácora.
+"""Verifica la ejecución de extremo a extremo y su bitácora.
 
     python verificar_ejecucion.py
 

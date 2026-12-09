@@ -1,15 +1,15 @@
-"""Bloque 38: interfaz mínima del planificador de astroturismo (segundo servicio de la composición).
+"""Interfaz mínima del planificador de astroturismo (segundo servicio de la composición).
 
 No es RF-07 (la interfaz con mapa, fuera de alcance): es una página de prueba para que una
 familia o un revisor use la API sin curl. Recibe la pregunta o la noche, llama a la API por la
 dirección de API_URL y devuelve lo que la API contestó, incluidos sus errores.
 
-Diferencias con la página (fallos verificados):
+Diferencias con el ejemplo de referencia (fallos verificados):
 - La espera es de 60 s y no de 5: una consulta real puede tardar más de 5 s (RNF-01 permite
   hasta 12 s y hay reintentos por cuota), y la interfaz respondía 502 con la API sana.
 - Si la API responde un error que no es JSON, se devuelve igual con su código, en vez de fallar
   al leerlo.
-- Además de la pregunta, la página consulta la Luna y la nubosidad de una noche (/noche).
+- Además de la pregunta, la interfaz consulta la Luna y la nubosidad de una noche (/noche).
 """
 import json
 import os

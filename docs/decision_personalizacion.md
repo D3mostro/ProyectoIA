@@ -1,9 +1,9 @@
 # Decisión de personalización: asistente de astroturismo en Chile
 
 Fecha: lunes 23 de noviembre de 2026
-Método: las cinco preguntas de la lección 20439 (Bloque 30), corrido con [`src/decision.py`](../src/decision.py) antes de redactar este documento. Umbrales: los de la tabla del Paso 1 (lección 20440), salvo una desviación justificada en la pregunta 1.
+Método: las cinco preguntas de decisión de personalización, corrido con [`src/decision.py`](../src/decision.py) antes de redactar este documento. Umbrales: los de la tabla de referencia del método, salvo una desviación justificada en la pregunta 1.
 
-El método se corrió sobre los dos casos candidatos del proyecto: el **asistente** que responde preguntas (flujo RAG de los Bloques 24 a 28) y el **enrutador**, es decir, la elección de herramienta del agente (Bloques 21 a 23), que es el caso que el Bloque 29 preparó para PEFT con `src/dataset_tuning.py`.
+El método se corrió sobre los dos casos candidatos del proyecto: el **asistente** que responde preguntas (flujo RAG) y el **enrutador**, es decir, la elección de herramienta del agente, que es el caso que se preparó para PEFT con `src/dataset_tuning.py`.
 
 ## 1. El problema
 
@@ -17,10 +17,10 @@ El método se corrió sobre los dos casos candidatos del proyecto: el **asistent
 
 | Pregunta | Asistente | Enrutador | Evidencia |
 |---|---|---|---|
-| `informacion_cambia_seguido` | **True** | False | Asistente: revisé las fuentes oficiales el 23-11-2026 (detalle abajo). Hubo cambios fechados en septiembre y en octubre de 2026, y ESO abre reservas por trimestre. Enrutador: las 5 intenciones y las 4 herramientas no han cambiado desde el Bloque 21. |
-| `problema_de_formato_o_tono` | False | False | Asistente: muestra de 20 respuestas reales (`muestra_formato_b30.jsonl`, 23-11-2026, k = 3, colección `astroturismo_real`), revisada con `src/muestra_formato.py` y además a mano: 0 fallos de 20 (umbral: 3). Las 20 terminaron con `STOP`, ninguna salió cortada y hubo 0 citas inventadas. Las 12 que responden traen cita válida y las 8 restantes dicen que el contexto no alcanza. Enrutador: en `trazas_agente.jsonl` hay 16 turnos (4 consultas × 4 corridas) y los 16 eligen la herramienta correcta. |
+| `informacion_cambia_seguido` | **True** | False | Asistente: revisé las fuentes oficiales el 23-11-2026 (detalle abajo). Hubo cambios fechados en septiembre y en octubre de 2026, y ESO abre reservas por trimestre. Enrutador: las 5 intenciones y las 4 herramientas no han cambiado desde que se creó el agente. |
+| `problema_de_formato_o_tono` | False | False | Asistente: muestra de 20 respuestas reales (`muestra_formato.jsonl`, 23-11-2026, k = 3, colección `astroturismo_real`), revisada con `src/muestra_formato.py` y además a mano: 0 fallos de 20 (umbral: 3). Las 20 terminaron con `STOP`, ninguna salió cortada y hubo 0 citas inventadas. Las 12 que responden traen cita válida y las 8 restantes dicen que el contexto no alcanza. Enrutador: en `trazas_agente.jsonl` hay 16 turnos (4 consultas × 4 corridas) y los 16 eligen la herramienta correcta. |
 | `dataset_grande_y_de_calidad` | False | False | `src/dataset_tuning.py` tiene 15 ejemplos etiquetados (5 intenciones × 3), menos de los 200 del umbral. |
-| `presupuesto_limitado_o_iterar_rapido` | True | True | Sin Google Cloud puedo costear **0 entrenamientos**: la Gemini API con API key no ofrece modelos con tuning (documentación oficial, verificado en el Bloque 29), y la única vía, Vertex AI, exige un proyecto de Google Cloud con facturación, que descarté. |
+| `presupuesto_limitado_o_iterar_rapido` | True | True | Sin Google Cloud puedo costear **0 entrenamientos**: la Gemini API con API key no ofrece modelos con tuning (documentación oficial, verificado al preparar el dataset), y la única vía, Vertex AI, exige un proyecto de Google Cloud con facturación, que descarté. |
 | `necesita_multiples_variantes` | False | False | Un solo asistente, en español, con el mismo comportamiento para todos. Desde el 27-11-2026 el usuario objetivo es uno solo, el turista o la familia (ver la actualización al final), así que la respuesta se refuerza. |
 
 ### Verificación de la pregunta 1 con fuentes oficiales (23-11-2026)
@@ -54,13 +54,13 @@ Resultado: hubo cambios fechados en septiembre y en octubre de 2026. En noviembr
 **Elijo RAG, el que ya está construido, y no aplico PEFT ni fine-tuning en este proyecto.**
 
 - **Asistente:** RAG gana 5 a 1 y ninguna respuesta lo mueve. Lo que le falta al modelo es información actualizada, y eso solo lo resuelve una técnica que se actualiza sin reentrenar.
-- **Enrutador:** aquí el puntaje no se puede leer de forma literal. RAG gana 2 a 1 solo por los puntos de la pregunta de presupuesto, pero el enrutador no tiene un problema de conocimiento que RAG resuelva. La lectura honesta es que **no hay nada que personalizar**: la llamada a herramientas (`create_tool_calling_agent`) ya acierta en 16 de 16 turnos. El empate a tres en cero de la sensibilidad lo confirma: cuando no hay problema, el método no tiene una opción "no personalizar" y lo muestra como empate. Por eso el dataset de 15 ejemplos del Bloque 29 queda como **conjunto de regresión**: sirve para detectar si un cambio de modelo o de prompt rompe la elección de herramienta, pero no como dataset de entrenamiento.
+- **Enrutador:** aquí el puntaje no se puede leer de forma literal. RAG gana 2 a 1 solo por los puntos de la pregunta de presupuesto, pero el enrutador no tiene un problema de conocimiento que RAG resuelva. La lectura honesta es que **no hay nada que personalizar**: la llamada a herramientas (`create_tool_calling_agent`) ya acierta en 16 de 16 turnos. El empate a tres en cero de la sensibilidad lo confirma: cuando no hay problema, el método no tiene una opción "no personalizar" y lo muestra como empate. Por eso el dataset de 15 ejemplos de `src/dataset_tuning.py` queda como **conjunto de regresión**: sirve para detectar si un cambio de modelo o de prompt rompe la elección de herramienta, pero no como dataset de entrenamiento.
 
-Por qué descarto PEFT y fine-tuning aunque el Bloque 29 dejó preparado el dataset:
+Por qué descarto PEFT y fine-tuning aunque el dataset quedó preparado:
 
 1. No hay evidencia del problema que resolverían: 0 fallos de formato en 16 turnos del enrutador.
 2. Aunque la hubiera, hoy no puedo ejecutarlos: 0 entrenamientos posibles sin Google Cloud.
-3. Si el formato llegara a fallar, la alternativa más barata no está entre las tres opciones del método: un prompt con ejemplos (few-shot) usando los 15 ejemplos del Bloque 29, o la salida estructurada de la Gemini API (JSON con un esquema y valores permitidos). Ambas iteran en segundos y no requieren entrenar.
+3. Si el formato llegara a fallar, la alternativa más barata no está entre las tres opciones del método: un prompt con ejemplos (few-shot) usando los 15 ejemplos de `src/dataset_tuning.py`, o la salida estructurada de la Gemini API (JSON con un esquema y valores permitidos). Ambas iteran en segundos y no requieren entrenar.
 
 **Condición para revisar esta decisión:** volver a correr el método si, en una muestra de 20 mensajes nuevos del enrutador, 3 o más (15 %) eligen mal la herramienta o devuelven una salida inválida, y además la salida estructurada no lo corrige.
 
@@ -68,7 +68,7 @@ Por qué descarto PEFT y fine-tuning aunque el Bloque 29 dejó preparado el data
 
 **RAG (elegido):**
 - Hoy: 2374 chunks indexados en la colección `astroturismo_real` (46 archivos .txt, de los cuales 8 son de observatorios turísticos con horarios y precios) y 19 chunks en la colección `astroturismo` (6 archivos .md).
-- Falta: un proceso de actualización. Los 8 archivos de observatorios se descargaron el 10-10-2026 y no se han vuelto a bajar en 6 semanas, aunque sus horarios cambian por temporada. Plan: volver a descargar esos 8 archivos una vez al mes (o antes de una demo) y reindexarlos con `src/indexar_corpus.py` (Bloque 25), que salta los chunks ya guardados con el mismo texto y solo vuelve a calcular embeddings de lo que cambió.
+- Falta: un proceso de actualización. Los 8 archivos de observatorios se descargaron el 10-10-2026 y no se han vuelto a bajar en 6 semanas, aunque sus horarios cambian por temporada. Plan: volver a descargar esos 8 archivos una vez al mes (o antes de una demo) y reindexarlos con `src/indexar_corpus.py`, que salta los chunks ya guardados con el mismo texto y solo vuelve a calcular embeddings de lo que cambió.
 - Cobertura del corpus (trabajado el 23-11-2026). En la muestra de 20, el modelo dijo que el contexto no alcanza en 8 respuestas. No es un problema de formato: falta información o la recuperación no la encuentra, y eso se corrige en el RAG, no entrenando el modelo. Agregué 3 artículos de Wikipedia con `src/descargar_wikipedia.py` ("Año luz", "Eclipse solar del 14 de diciembre de 2020", "Astronomía amateur": 115 chunks nuevos, 2488 en total) y repetí esas 8 consultas:
   - Ahora sí responden con cita: el año luz y el eclipse de 2020.
   - Siguen sin respuesta, por falta de corpus: el primer santuario de cielo oscuro (el artículo "Reserva de cielo oscuro" no existe en es.wikipedia) y el mejor momento del mes (ningún archivo dice que la luna nueva sea lo mejor para observar).
@@ -89,14 +89,14 @@ Por qué descarto PEFT y fine-tuning aunque el Bloque 29 dejó preparado el data
 - **La muestra del enrutador es chica.** Los 16 turnos son 4 consultas distintas repetidas 4 veces. Demuestran consistencia, pero no cobertura de las 5 intenciones con mensajes variados.
 - **El método solo tiene tres opciones (RAG, fine-tuning completo y PEFT).** Le faltan "no personalizar" y "prompt con ejemplos o salida estructurada", que en este proyecto son las respuestas más probables para el enrutador.
 
-## Actualización del 27-11-2026 (Gate 2)
+## Actualización del 27-11-2026
 
 La decisión no cambia: **RAG, sin PEFT**. Cambiaron tres datos de entrada y los registro para que este documento no quede desactualizado:
 
 - **Usuario objetivo:** desde el 27-11 hay un solo perfil, el **turista o la familia** que planifica una salida de astroturismo (decisión de German). Los guías y operadores quedan fuera. La pregunta `necesita_multiples_variantes` sigue en False, ahora con más razón.
 - **Corpus:** la colección `astroturismo_real` tiene hoy **3948 chunks de 174 archivos .txt** (antes 2374 de 46), después de agregar las 96 fichas de oferentes de la Fundación Cielos de Chile y 15 documentos convertidos, y de limpiar los chunks basura (`src/limpieza_corpus.py`: de 4865 a 3948).
 - **Cobertura medida el 27-11:**
-  - en la muestra de 20 del B30, 5 respuestas dicen que el contexto no alcanza, con k = 3 y también con k = 5, así que k se queda en 3;
+  - en la muestra de 20 respuestas, 5 respuestas dicen que el contexto no alcanza, con k = 3 y también con k = 5, así que k se queda en 3;
   - en 6 preguntas de familia (`muestra_familia.jsonl`) son 2 de 6;
   - una de esas falla por vocabulario: "silla de ruedas" no recupera las fichas que dicen "movilidad reducida". Se corrige en el RAG, con sinónimos en la consulta (`recuperacion.consulta_para_buscar`), y no entrenando el modelo. Eso apoya la decisión.
 - **Recuperación medida (27-11, 20 preguntas de turista etiquetadas, `evaluacion_recuperacion.CASOS_TURISTA`):** con k = 3 da recall 0,49, precisión 0,22 y MRR 0,42; con k = 5, recall 0,54. En 7 de las 9 preguntas que fallan, el chunk correcto no nombra el lugar: el nombre del observatorio queda solo en el primer chunk de su página. Los sinónimos no cambiaron ningún resultado. El 28-11, con el nombre y la comuna antepuestos a esos chunks (`indexar_corpus.ENCABEZADOS`, 312 chunks), el recall subió a 0,82 y el MRR a 0,68: las 9 preguntas directas encuentran su chunk. El 29-11, con nombre, comuna y dirección también en las fichas de oferentes, el recall llegó a 0,91 y el MRR a 0,80 (2 etiquetas corregidas después de ver los resultados, porque el chunk traído respondía). La mejora salió de cómo se parte e indexa el texto, sin entrenar el modelo, y eso confirma la decisión.

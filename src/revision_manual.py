@@ -1,7 +1,7 @@
 import json
 from pathlib import Path
 
-# Revisión a mano (Bloque 17) de los 5 casos con F1 más bajo y los 5 con F1 más alto
+# Revisión a mano de los 5 casos con F1 más bajo y los 5 con F1 más alto
 # de resultados_metricas.json (20 respuestas generadas el 2026-10-30 con gemini-3.5-flash-lite).
 # Rúbrica: correccion_factual (si/no/parcialmente), completitud (si/no/parcialmente), contradiccion (si/no).
 revision_manual = [
@@ -108,8 +108,8 @@ revision_manual = [
 ]
 
 def unir_con_resultados(revisiones: list[dict], resultados: list[dict]) -> list[dict]:
-    """Junta cada revisión con su caso completo (id, referencia, respuesta, métricas), como en el código de la
-    profesora: así revision_manual.json se lee solo, sin cruzarlo con resultados_metricas.json."""
+    """Junta cada revisión con su caso completo (id, referencia, respuesta, métricas), como en el código de
+    referencia: así revision_manual.json se lee solo, sin cruzarlo con resultados_metricas.json."""
     por_consulta = {r["consulta"]: r for r in resultados}
     unidos = []
     for revision in revisiones:

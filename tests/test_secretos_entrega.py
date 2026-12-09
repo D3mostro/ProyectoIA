@@ -1,4 +1,4 @@
-"""Bloque 38: buscar_secretos.py, el registro de verificar_entrega.py y la interfaz, sin Docker."""
+"""buscar_secretos.py, el registro de verificar_entrega.py y la interfaz, sin Docker."""
 import sys
 from pathlib import Path
 

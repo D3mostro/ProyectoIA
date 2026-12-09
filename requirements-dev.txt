@@ -2,3 +2,5 @@
 iniconfig==2.3.1
 pluggy==1.7.0
 pytest==9.2.0
+# Solo para regenerar docs/diagrama_arquitectura.png (python docs/generar_diagrama.py)
+matplotlib==3.11.2

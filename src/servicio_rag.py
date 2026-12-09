@@ -1,11 +1,11 @@
-"""Gate 2: servicio RAG único, de punta a punta.
+"""Servicio RAG único, de punta a punta.
 
 Une lo que ya existe, sin duplicarlo:
-- índice persistido e incremental (B24/B25, `indexar_corpus.py`), con la limpieza de chunks
+- índice persistido e incremental (`indexar_corpus.py`), con la limpieza de chunks
   y el tope de fichas de oferentes (27-11);
-- recuperación con citas (B26) y logging con trace_id, consumo y filtro de inyección sobre
-  los Document recuperados (B31): todo eso ya lo hace `logging_rag.procesar_consulta`;
-- la versión de prompt aprobada en el registro (B32, `registro_prompts.prompt_activo`).
+- recuperación con citas y logging con trace_id, consumo y filtro de inyección sobre
+  los Document recuperados: todo eso ya lo hace `logging_rag.procesar_consulta`;
+- la versión de prompt aprobada en el registro (`registro_prompts.prompt_activo`).
 
 Lo que agrega este archivo:
 - La respuesta siempre muestra el nombre de los archivos citados ("Fuentes: [1] archivo.txt").
@@ -17,7 +17,7 @@ Lo que agrega este archivo:
 - Modo `--simulado`: índice temporal con embeddings falsos y un modelo falso. Sin API ni cuota.
 
 La supervisión humana (interrupt/Command) es para activar una versión de prompt, no para cada
-consulta: está en `grafo_supervision.py` y la prueba `test_gate2.py`.
+consulta: está en `grafo_supervision.py` y la prueba `test_criterios_servicio.py`.
 
 Uso (desde la raíz del repo):
     python src/servicio_rag.py "¿Qué tour en el Valle del Elqui acepta mascotas?"
@@ -114,7 +114,7 @@ def preparar_real(coleccion=None):
 
 
 def leer_argumentos(argv=None):
-    parser = argparse.ArgumentParser(description="Servicio RAG de astroturismo (Gate 2).")
+    parser = argparse.ArgumentParser(description="Servicio RAG de astroturismo.")
     parser.add_argument("preguntas", nargs="*", help="preguntas (1 embedding + 1 llamada cada una)")
     parser.add_argument("--simulado", action="store_true", help="sin API: embeddings y modelo falsos")
     parser.add_argument("--coleccion", default=None,

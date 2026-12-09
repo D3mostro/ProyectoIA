@@ -47,7 +47,7 @@ def enviar_peticion(url, body):
     if respuesta.status_code >= 500:
         raise TimeoutError("El proveedor del servicio no pudo procesar la peticion. Intenta de nuevo en unos momentos.")
     if respuesta.status_code == 429:
-        # Mensaje real de Google (adoptado del código de la profesora): distingue cuota por minuto de cuota diaria
+        # Mensaje real de Google (adoptado de un ejemplo de referencia): distingue cuota por minuto de cuota diaria
         try:
             detalle = respuesta.json()["error"]["message"]
         except (ValueError, KeyError, TypeError):
@@ -73,7 +73,7 @@ def partes_de_texto(datos):
     """Textos de todas las partes de la respuesta, sin las de razonamiento ("thought": true).
 
     Gemini puede dividir una misma respuesta en varias partes. Leer solo parts[0] (como hacía
-    extraer_texto antes del Bloque 30) corta la respuesta sin avisar: en
+    extraer_texto antes) corta la respuesta sin avisar: en
     registros_latencia_costo.jsonl quedó "No, no conviene, ya" con 33 tokens de salida.
     """
     try:
@@ -98,7 +98,7 @@ def motivo_de_termino(datos):
         return None
 
 
-#Funcion limpia y valida la respuesta JSON del modelo (Bloque 10)
+#Funcion limpia y valida la respuesta JSON del modelo
 def parsear_respuesta_json(texto, claves_requeridas=None):
     texto_limpio = texto.strip()
     texto_limpio = re.sub(r"^```(?:json)?\s*", "", texto_limpio)#quita ```json o ``` al inicio

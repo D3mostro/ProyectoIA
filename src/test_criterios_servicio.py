@@ -1,7 +1,7 @@
-"""Gate 2 (lección 20447): los cuatro criterios no compensables, sobre el servicio real.
+"""Los cuatro criterios críticos del servicio, sobre el servicio real.
 
 Sin red ni Gemini: índice temporal de corpus/*.md con embeddings falsos y un modelo falso.
-    python -m pytest src/test_gate2.py -v
+    python -m pytest src/test_criterios_servicio.py -v
 """
 import json
 
@@ -134,7 +134,7 @@ def test_4b_rechazo_mantiene_la_version(registro_temporal):
 
 def test_3c_jsonl_versionados_solo_traen_texto_de_preguntas_fijas():
     """Lo que ya está en GitHub: el texto que queda es de preguntas escritas por nosotros
-    (conversaciones de demo del B23 y preguntas de evaluación), no de un turista."""
+    (conversaciones de demo del agente y preguntas de evaluación), no de un turista."""
     from agente_con_herramientas import ARCHIVO_TRAZAS, CONVERSACIONES_EJEMPLO
     from registro_rag import ARCHIVO_REGISTROS, preguntas_de_evaluacion
 
@@ -149,7 +149,7 @@ def test_3c_jsonl_versionados_solo_traen_texto_de_preguntas_fijas():
 
 
 def test_4c_la_reserva_pasa_por_interrupt_y_solo_true_reserva():
-    """No compensable 4 sobre la acción de mayor riesgo (R4): la reserva (grafo_reserva.py)."""
+    """Criterio 4 sobre la acción de mayor riesgo (R4): la reserva (grafo_reserva.py)."""
     from grafo_reserva import construir_grafo_reserva, resolver_reserva, solicitar_reserva
 
     hechas = []

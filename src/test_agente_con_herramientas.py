@@ -155,7 +155,7 @@ def test_extraer_texto_final_acepta_str_y_bloques():
     assert extraer_texto_final([{"type": "text", "text": "ho"}, {"type": "text", "text": "la"}]) == "hola"
 
 
-# --- Bloque 22: args_schema y memoria ---
+# --- args_schema y memoria ---
 
 @pytest.fixture(autouse=True)
 def estado_limpio():
@@ -208,7 +208,7 @@ def test_memoria_separa_las_sesiones():
     assert len(agente_mod.historiales["turista_2"].messages) == 2
 
 
-# --- Bloque 23: aprobación humana y traza ---
+# --- Aprobación humana y traza ---
 
 def test_aprobacion_por_timeout_devuelve_false():
     bloqueo = threading.Event()
@@ -280,7 +280,7 @@ def test_traza_guarda_una_linea_json_con_texto(tmp_path):
         "observacion": "Luna creciente, 15 % iluminada la noche del 2026-12-14.",
     }
     assert lineas[0]["respuesta_chars"] == len("Poca luna.") and len(lineas[0]["respuesta_huella"]) == 12
-    # Gate 2: ni el mensaje del turista ni la respuesta quedan en texto.
+    # Ni el mensaje del turista ni la respuesta quedan en texto.
     texto = archivo.read_text(encoding="utf-8")
     assert "¿Cuánta luna habrá?" not in texto and "Poca luna." not in texto
     assert lineas[1]["acciones"] == []
@@ -292,7 +292,7 @@ def test_prompt_incluye_la_regla_de_observaciones():
     assert "Las reservas son simuladas" in sistema
 
 
-# --- Fix posterior al B23: validaciones antes de aprobar, rango de pronóstico, traza y hora UTC ---
+# --- Validaciones antes de aprobar, rango de pronóstico, traza y hora UTC ---
 
 RESERVA_VALIDA = {"observatorio": "Mamalluca", "fecha": "2026-12-14", "personas": 2}
 

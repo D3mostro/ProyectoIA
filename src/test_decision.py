@@ -1,4 +1,4 @@
-"""Tests del Bloque 30: método de decisión de personalización (solo Python estándar)."""
+"""Método de decisión de personalización (solo Python estándar)."""
 import pytest
 
 from decision import (

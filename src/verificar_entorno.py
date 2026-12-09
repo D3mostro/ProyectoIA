@@ -1,4 +1,4 @@
-"""Gate 2 (lección 20449): revisa el entorno antes de la corrida final. No usa la API.
+"""Revisa el entorno antes de la corrida final. No usa la API.
 
 Muestra la versión de cada paquete, si GEMINI_API_KEY está definida (nunca la imprime), si
 .env está ignorado por Git y cuántos chunks tiene cada colección del índice persistido.
@@ -6,8 +6,7 @@ Termina con código 1 si falta algo.
 
     python src/verificar_entorno.py
 
-Diferencias con el script de la lección: la carpeta del índice es `vectorstore/` (no
-`indice_gate2/`), se cuentan los chunks por colección en vez de solo mirar si la carpeta
+Diferencias con el script de referencia: la carpeta del índice es `vectorstore/`, se cuentan los chunks por colección en vez de solo mirar si la carpeta
 tiene archivos (una carpeta con una colección vacía pasaba como "ok"), y se revisa que `.env`
 esté en `.gitignore`.
 """

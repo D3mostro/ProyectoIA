@@ -21,7 +21,7 @@ def test_puntaje_rechaza_valores_fuera_de_rango(p, i):
 
 
 def test_al_limite_igual_que_la_leccion():
-    # Los 5 ejemplos de la lección salen [AL LIMITE] y el contraste 1x1 no.
+    # Los 5 ejemplos de referencia salen [AL LIMITE] y el contraste 1x1 no.
     for p, i in [(4, 4), (3, 5), (3, 3), (2, 4), (3, 2)]:
         assert m.esta_en_el_limite(p, i)
     assert not m.esta_en_el_limite(1, 1)
@@ -43,7 +43,7 @@ def test_detecta_alto_sin_supervision():
 
 def test_detecta_matriz_sin_riesgos_severos_y_corta():
     riesgos = m.calcular([
-        {"riesgo": "x", "probabilidad": 1, "impacto": 1, "mitigacion": "Bloque 1"},
+        {"riesgo": "x", "probabilidad": 1, "impacto": 1, "mitigacion": "x.py"},
         {"riesgo": "y", "probabilidad": 2, "impacto": 1, "mitigacion": "nada"},
     ])
     problemas = m.problemas_de_entrega(riesgos)

@@ -85,7 +85,7 @@ def test_flujo_completo_responde_si_falla_la_ruta_tras_clasificar():
 
 
 def test_callback_registra_el_error_de_la_clasificacion(caplog):
-    # CapturadorError (Bloque 20) deja el tipo de error en el log antes de que el respaldo lo tape.
+    # CapturadorError deja el tipo de error en el log antes de que el respaldo lo tape.
     caplog.set_level(logging.WARNING)
     cadena = construir_cadena_con_enrutamiento(paso_clasificacion=modelo_roto())
     procesar_consulta_segura(cadena, CONSULTA_LUGAR)

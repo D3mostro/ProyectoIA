@@ -1,4 +1,4 @@
-"""Bloques 33 y 34: la ficha real pasa los verificadores y los arreglos al código de la página funcionan."""
+"""La ficha real pasa los verificadores y los arreglos al código del ejemplo de referencia funcionan."""
 import re
 
 import pytest
@@ -47,7 +47,7 @@ def test_la_ficha_real_pasa_las_secciones_1_a_5():
 
 
 def test_los_nombres_de_la_arquitectura_son_los_del_diagrama():
-    """La página pide que el texto de la sección 3 use los mismos rótulos que las cajas."""
+    """El ejemplo de referencia pide que el texto de la sección 3 use los mismos rótulos que las cajas."""
     with open(vf.RUTA, encoding="utf-8") as archivo:
         arquitectura = vf.leer_secciones(archivo.read())[3][1]
     for rotulo in ("Gemini (gemini-3.5-flash-lite)", "Chroma (astroturismo_real)", "servicio_rag",
@@ -56,7 +56,7 @@ def test_los_nombres_de_la_arquitectura_son_los_del_diagrama():
 
 
 def test_patrones_restaurados_leen_criterios_e_hitos(tmp_path):
-    """En Skillnest los patrones quedaron como "([)]*)" y "NUMEROh": no leían nada."""
+    """En el ejemplo publicado los patrones quedaron como "([)]*)" y "NUMEROh": no leían nada."""
     ruta = tmp_path / "ficha.md"
     ruta.write_text(FICHA_MINIMA, encoding="utf-8")
     ficha = ficha_datos.cargar(str(ruta))

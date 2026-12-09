@@ -1,13 +1,13 @@
-"""Bloque 28, lección 2: chequeo previo del flujo RAG, sin llamar a ninguna API.
+"""Chequeo previo del flujo RAG, sin llamar a ninguna API.
 
-Diferencias con el `preflight_check` de la página (fallos verificados):
-- Compara líneas de .gitignore, no texto suelto: la página da OK si solo está
+Diferencias con el `preflight_check` del ejemplo de referencia (fallos verificados):
+- Compara líneas de .gitignore, no texto suelto: el ejemplo de referencia da OK si solo está
   "vectorstore_ejemplo/" o si la línea "# vectorstore/" está comentada.
 - También revisa que .env esté ignorado (la clave nunca se sube).
 - Revisa que la colección exista y tenga chunks (count() > 0), la causa más común de
   una recuperación vacía, y que el .jsonl de registros sea JSON Lines válido.
 - Usa rutas absolutas desde la raíz del proyecto: funciona sin importar desde dónde se ejecute.
-- Bloque 32 (matriz de riesgos): falla si los .txt de observatorios llevan más de 30 días sin
+- Matriz de riesgos: falla si los .txt de observatorios llevan más de 30 días sin
   revisión humana, o si un .jsonl versionado tiene correo, RUT o celular (src/revision_corpus.py).
 - 28-11: sin --coleccion revisa la misma colección que elige el servicio (astroturismo_real si
   tiene chunks; si no, astroturismo). Antes revisaba siempre "astroturismo", los .md de la app.
@@ -79,7 +79,7 @@ def preflight_check(raiz=RAIZ, carpeta=CARPETA_VECTORSTORE, coleccion=None, regi
     `coleccion`: None revisa la que elige el servicio (`coleccion_del_servicio`).
 
     `observatorios`: carpeta de los .txt de observatorios; por defecto, la del corpus real al
-    lado de la carpeta del curso. Si no existe (clon limpio), no se revisa la vigencia.
+    lado de la carpeta del repositorio. Si no existe (clon limpio), no se revisa la vigencia.
     """
     raiz, carpeta = Path(raiz), Path(carpeta)
     if observatorios is None:

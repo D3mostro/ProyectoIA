@@ -39,7 +39,7 @@ def enviar_con_reintentos(url, body):
             fin = time.perf_counter()
             return datos, fin - inicio
         except TimeoutError as error:
-            # Desde el Bloque 12, enviar_peticion lanza TimeoutError ante 429, 5xx o falla de red
+            # enviar_peticion lanza TimeoutError ante 429, 5xx o falla de red
             if intento == MAX_REINTENTOS:
                 raise
             print(f"  ({error}) -> reintentando en {espera} s...")

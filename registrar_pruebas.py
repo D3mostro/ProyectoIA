@@ -1,5 +1,5 @@
-"""Bloque 36: comprueba la cobertura de casos.py, ejecuta la tabla contra el servicio en marcha y
-escribe docs/registro_pruebas.md (la evidencia que pide el Gate 3).
+"""Comprueba la cobertura de casos.py, ejecuta la tabla contra el servicio en marcha y
+escribe docs/registro_pruebas.md (la evidencia de las pruebas de la API).
 
     uvicorn servicio.main:app --reload           # en otra terminal
     python registrar_pruebas.py                  # http://127.0.0.1:8000 por omisión
@@ -7,9 +7,9 @@ escribe docs/registro_pruebas.md (la evidencia que pide el Gate 3).
 Con el servicio real gasta 1 embedding y 1 llamada a Gemini (V-01) y llama dos veces a Open-Meteo.
 El registro que se entrega debe ser el de la última corrida, en modo real y con todo en PASA.
 
-Diferencias con la página (vacíos verificados):
+Diferencias con el ejemplo de referencia (vacíos verificados):
 - La cobertura también exige identificadores únicos y al menos un caso válido por cada endpoint
-  que publica el servicio (la página lo pide en el texto, pero su script no lo revisa). Los
+  que publica el servicio (el ejemplo de referencia lo pide en el texto, pero su script no lo revisa). Los
   endpoints se leen de /openapi.json del servicio en marcha, no de una lista escrita a mano.
 - El encabezado del registro dice el modo (real o simulado) y la colección, leídos de /salud.
 - El registro se escribe junto a este archivo, no donde esté la terminal.

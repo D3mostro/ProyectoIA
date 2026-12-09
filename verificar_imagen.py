@@ -1,14 +1,14 @@
-"""Bloque 37: arranca la imagen, comprueba su comportamiento y la elimina, pase lo que pase.
+"""Arranca la imagen, comprueba su comportamiento y la elimina, pase lo que pase.
 
     docker build -t astroturismo:0.1 .
     python verificar_imagen.py                  # astroturismo:0.1 por omisión
     python verificar_imagen.py astroturismo:0.2
 
 El contenedor arranca en modo simulado (SERVICIO_SIMULADO=1): no lleva clave ni índice, así
-que no gasta cuota. La clave y el índice se entregan desde fuera en el Bloque 38.
+que no gasta cuota. La clave y el índice se entregan desde fuera en compose.yaml.
 V-04 de la tabla llama a Open-Meteo: el contenedor necesita salida a internet.
 
-Diferencias con la página (vacíos verificados):
+Diferencias con el ejemplo de referencia (vacíos verificados):
 - Si "docker run" falla (puerto 8099 ocupado, nombre en uso), se informa el error de Docker en
   vez de seguir y fallar después con un mensaje que no dice la causa.
 - Las esperas son de 60 s y no de 20: importar LangChain y Chroma tarda, más en Windows.

@@ -1,7 +1,7 @@
 """Auditoría de los archivos .txt del corpus turístico antes de indexar. No usa Gemini ni internet.
 
 Revisa archivo por archivo lo que la limpieza de chunks no ve:
-- ERROR (bloquea el indexado): sin fecha "Descargado" (el control de vigencia del B32 no puede
+- ERROR (bloquea el indexado): sin fecha "Descargado" (el control de vigencia no puede
   revisarlo), sin fuente ("Fuente:" o "Sitio:"), texto roto por mala codificación (Ã©, â€, �)
   o el mismo texto en dos archivos.
 - AVISO (no bloquea): sin Título o Licencia, correo/RUT/celular (si el RAG lo cita, queda en los

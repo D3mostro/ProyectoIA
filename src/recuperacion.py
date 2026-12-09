@@ -1,18 +1,18 @@
-"""Bloque 26 (Core): recuperación semántica y prompt dinámico con fuente citada.
+"""Recuperación semántica y prompt dinámico con fuente citada.
 
 Se reconecta al índice que dejó `indexar_corpus.py` (nunca vuelve a indexar), recupera los k
 chunks más parecidos a la pregunta, arma un prompt con el contexto numerado [1]..[k] y guarda
 aparte el mapa {número: fuente} para verificar cada cita de la respuesta.
 
-Diferencias con el código de la página (fallos verificados con embeddings falsos):
+Diferencias con el código del ejemplo de referencia (fallos verificados con embeddings falsos):
 - Conecta con `collection_name` explícito: sin él, Chroma abre la colección "langchain",
   vacía, y la recuperación devuelve [] sin ningún error.
 - No pide borrar `vectorstore/` ni reindexar: el índice ya tiene "fuente" e ids por chunk.
 - El regex de citas también reconoce "[1, 2]", no solo "[1][2]".
 - Agrega `responder()`: llama al modelo y separa citas válidas de las inventadas.
-- Gate 2 (27-11): filtro de inyección en la pregunta y en los chunks (antes solo lo tenía
+- 27-11: filtro de inyección en la pregunta y en los chunks (antes solo lo tenía
   `logging_rag`) y sinónimos de turista en la consulta del embedding (`consulta_para_buscar`).
-- Bloque 32: el prompt sale de `registro_prompts.prompt_activo()` (la versión aprobada con
+- El prompt sale de `registro_prompts.prompt_activo()` (la versión aprobada con
   `grafo_supervision.py`), no de una constante. `PROMPT_TEMPLATE` queda como el texto de la
   versión 1 que se registró.
 """
@@ -31,7 +31,7 @@ from indexar_corpus import (
     elegir_coleccion,
 )
 
-K_POR_DEFECTO = 3  # la página recomienda empezar con 3 o 4 y ajustar con la métrica del B27
+K_POR_DEFECTO = 3  # el ejemplo de referencia recomienda empezar con 3 o 4 y ajustar con la evaluación de recuperación
 
 # Fichas del directorio de oferentes (descargar_oferentes.py): 96 fichas casi iguales que, sin
 # límite, desplazan a los textos explicativos (27-11: la búsqueda de prueba trajo 2 veces la misma
@@ -90,7 +90,7 @@ class SinContexto(RuntimeError):
 
 
 class ConsultaBloqueada(ValueError):
-    """La pregunta trae instrucciones para cambiar el comportamiento del modelo (filtro del B31)."""
+    """La pregunta trae instrucciones para cambiar el comportamiento del modelo (filtro de seguridad_rag.py)."""
 
 
 def formatear_contexto(chunks_recuperados):
@@ -129,7 +129,7 @@ def recuperar(vectorstore, pregunta, k=K_POR_DEFECTO):
     """Los k chunks más parecidos (1 embedding de la pregunta, con reintentos ante 429).
 
     Pide k*FACTOR_CANDIDATOS a Chroma (local, sin cuota) y se queda con k vía `seleccionar_chunks`.
-    Gate 2 (27-11): el mismo filtro de inyección que `logging_rag.procesar_consulta`. Una pregunta
+    El mismo filtro de inyección que `logging_rag.procesar_consulta`. Una pregunta
     con instrucciones se rechaza antes de gastar el embedding, y los chunks que traen instrucciones
     se sacan de los candidatos antes de elegir los k (así siguen llegando k si hay de dónde).
     """
@@ -211,9 +211,9 @@ def responder(pregunta, vectorstore, consultar=None, k=K_POR_DEFECTO):
 
 
 def inspeccionar_chunks(vectorstore, limite=None):
-    """Inventario del índice: id, fuente y primeros 100 caracteres de cada chunk (idea de la profesora).
+    """Inventario del índice: id, fuente y primeros 100 caracteres de cada chunk.
 
-    Sirve para elegir a mano los ids relevantes de cada pregunta del B27. No gasta cuota.
+    Sirve para elegir a mano los ids relevantes de cada pregunta de la evaluación. No gasta cuota.
     """
     datos = vectorstore.get(limit=limite, include=["documents", "metadatas"])
     filas = []

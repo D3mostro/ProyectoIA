@@ -1,17 +1,17 @@
-"""Bloque 27 (Core): evalúa la recuperación con precision@k, recall@k y F1.
+"""Evalúa la recuperación con precision@k, recall@k y F1.
 
-Corre un conjunto de preguntas etiquetadas a mano contra el retriever real del B26 y agrega
+Corre un conjunto de preguntas etiquetadas a mano contra el retriever real (`recuperacion.py`) y agrega
 el resultado a `resultados_evaluacion.txt` (una corrida debajo de la otra, para comparar).
 
-Diferencias con el código de la página (fallos verificados con embeddings falsos):
-- Conecta con `conectar()` (colección explícita y ruta absoluta). La página abre la colección
+Diferencias con el código del ejemplo de referencia (fallos verificados con embeddings falsos):
+- Conecta con `conectar()` (colección explícita y ruta absoluta). El ejemplo de referencia abre la colección
   "langchain", vacía, y daría 0.0 en todo sin ningún error.
 - Las etiquetas no son ids sueltos sino (fuente, frase de evidencia). Los ids relevantes se
   calculan contra el índice actual, así que siguen valiendo si cambias chunk_size u overlap
   (con ids fijos, "fase_lunar-1" pasa a ser otro texto al re-partir).
 - Una etiqueta que no calza con ningún chunk detiene la evaluación: es un error de etiquetado,
   no un recall de 0.
-- Las preguntas sin respuesta en el corpus no entran en los promedios (la página les pone
+- Las preguntas sin respuesta en el corpus no entran en los promedios (el ejemplo de referencia les pone
   precisión 0, que baja el promedio aunque la recuperación sea buena). Se cuentan aparte.
 - Agrega al archivo en vez de sobrescribirlo, y escribe chunk_size/overlap reales.
 - Recupera una sola vez con el k más grande y recorta para los demás: comparar k=3 y k=5
@@ -20,10 +20,10 @@ Diferencias con el código de la página (fallos verificados con embeddings fals
   Por eso se guarda la posición del primer relevante y su MRR (1.º = 1, 2.º = 0,5, 3.º = 0,33,
   no llegó = 0), y se separan las preguntas parafraseadas (sin palabras del corpus) de las
   directas: si solo fallan las parafraseadas, el retriever depende de palabras compartidas.
-- Preguntas "amplias" con 2 o 3 chunks relevantes (idea de la profesora): ahí la precisión
+- Preguntas "amplias" con 2 o 3 chunks relevantes: ahí la precisión
   sí puede pasar de 1/k y sirve para comparar configuraciones.
 
-Gate 2 (27-11), orientado al turista:
+Desde el 27-11, orientado al turista:
 - `CASOS_TURISTA`: 20 preguntas de turista/familia etiquetadas contra el corpus turístico
   (astroturismo_real, 3948 chunks). Con esa colección (la de por defecto si existe) se usan
   estas; con `astroturismo` (los .md de la app) se usan las de antes. `--casos` lo fuerza.
@@ -100,7 +100,7 @@ CASOS_EVALUACION = [
      "parafrasis": True, "evidencias": [("pronostico_nubes.md", "hasta 16 días")]},
     {"pregunta": "¿Mi lugar en el observatorio queda apartado de verdad?",
      "parafrasis": True, "evidencias": [("reserva_observatorio.md", "Hoy es simulada")]},
-    # Amplias (idea de la profesora, B27): la respuesta completa necesita 2 o 3 chunks.
+    # Amplias: la respuesta completa necesita 2 o 3 chunks.
     # Con un solo relevante, precision@3 tiene techo 0.33; con varios, sí distingue configuraciones.
     {"pregunta": "¿Cómo maneja la aplicación los errores de la API de Gemini?",
      "amplia": True, "evidencias": [("errores_y_cuota.md", "429 (RESOURCE_EXHAUSTED)"),
@@ -123,7 +123,7 @@ CASOS_EVALUACION = [
     {"pregunta": "¿Qué cámara conviene para fotografiar la Vía Láctea?", "evidencias": []},
 ]
 
-# Gate 2 (27-11): preguntas de turista/familia, etiquetadas leyendo el corpus turístico
+# Preguntas de turista/familia, etiquetadas leyendo el corpus turístico
 # (originales/*.txt). Las fuentes van sin "originales/": ver `fuente_calza`.
 OBS, CONV, OFER = "observatorios_turisticos/", "convertidos_es/", "oferentes_cielos_chile/"
 CASOS_TURISTA = [

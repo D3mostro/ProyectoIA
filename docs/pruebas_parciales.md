@@ -1,6 +1,6 @@
 # Plan de pruebas parciales
 
-Bloque 39. Cada componente con lógica propia del servicio de astroturismo se prueba solo, sin red, sin clave y sin Docker. Fecha de los resultados: 2026-12-02.
+Cada componente con lógica propia del servicio de astroturismo se prueba solo, sin red, sin clave y sin Docker. Fecha de los resultados: 2026-12-02.
 
 | Componente | Entrada | Salida | Doble | Archivo | Defecto introducido | Detectado |
 |---|---|---|---|---|---|---|
@@ -28,6 +28,6 @@ Las seis salidas dijeron DETECTADO, cada una por las pruebas de su propio compon
 
 ## Qué queda fuera y por qué
 
-- La estructura del curso (`servicio/cadena.py`, `servicio/contratos.py`, `diagnostico.py`): este proyecto ya tiene sus componentes repartidos en `src/` y no se reorganizó para esta actividad.
+- Una estructura aparte para las pruebas (`servicio/cadena.py`, `servicio/contratos.py`, `diagnostico.py`): este proyecto ya tiene sus componentes repartidos en `src/` y no se reorganizó.
 - `recuperar` (consulta a Chroma), `procesar_consulta` (modelo, logging) y `luna`/`nubes` (efemérides y Open-Meteo): dependen de un índice, de la API de Gemini o de la red, así que su prueba es de par o de cadena, no parcial. Las cubren `src/test_*.py` y `tests/test_api.py`.
 - La suite existente de `src/` (539 pruebas) sigue igual; `tests/parciales/` es un conjunto aparte que se puede ejecutar solo con `python -m pytest tests/parciales -q`.

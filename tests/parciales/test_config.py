@@ -1,4 +1,4 @@
-"""Bloque 39, componente "configuración": entorno y si hay clave, sin revelarla.
+"""Componente "configuración": entorno y si hay clave, sin revelarla.
 
 Cada prueba fija las variables que necesita con monkeypatch: ninguna depende de tu terminal.
 """

@@ -1,18 +1,18 @@
-"""Bloque 30: muestra de 20 respuestas reales para la pregunta "problema_de_formato_o_tono".
+"""Muestra de 20 respuestas reales para la pregunta "problema_de_formato_o_tono".
 
-La tabla del Paso 1 (lección 20440) pide: "toma 20 respuestas reales, revísalas con una lista
+El método de decisión de personalización pide: "toma 20 respuestas reales, revísalas con una lista
 fija de criterios y cuenta los incumplimientos". La respuesta es True si fallan 3 o más (15 %).
 
-Corre las 20 consultas de `casos_evaluacion.py` por el flujo RAG completo del Bloque 28
+Corre las 20 consultas de `casos_evaluacion.py` por el flujo RAG completo de `registro_rag.py`
 (`registrar_pregunta`, k=3, colección real) y guarda una línea por respuesta en
-`muestra_formato_b30.jsonl`, aparte de `registros_latencia_costo.jsonl` para no mezclar la
-muestra con las mediciones de latencia del Bloque 28.
+`muestra_formato.jsonl`, aparte de `registros_latencia_costo.jsonl` para no mezclar la
+muestra con las mediciones de latencia.
 
 Criterios fijos (una respuesta falla si no cumple alguno):
 1. sin_error: la consulta no terminó en error.
 2. completa: finishReason es "STOP" y el texto termina en un signo de cierre (. ! ? ) ] » ").
 3. cita_o_reconoce: trae al menos una cita válida, o dice explícitamente que el contexto
-   no alcanza (lo que pide el prompt del Bloque 26).
+   no alcanza (lo que pide el prompt).
 4. sin_citas_inventadas: no cita números que no estaban en el contexto.
 
 Uso (desde la raíz del repo):
@@ -26,11 +26,11 @@ Uso (desde la raíz del repo):
         # Gasto: 20 embeddings + 20 llamadas. El resumen usa la última respuesta de cada una.
     python src/muestra_formato.py --confirmar --solo-sin-contexto --k 5
         # experimento: repite con otro k solo las que hoy no tienen contexto. Con k distinto
-        # de 3 escribe en muestra_formato_b30_k5.jsonl y no toca la muestra oficial (k=3).
+        # de 3 escribe en muestra_formato_k5.jsonl y no toca la muestra oficial (k=3).
     python src/muestra_formato.py --confirmar --familia
         # 27-11: 6 preguntas del perfil turista/familia (mascotas, accesibilidad, reservas,
         # alojamiento, qué llevar). Van a muestra_familia.jsonl y no tocan la muestra oficial.
-        # Miden cobertura del corpus para ese perfil; el veredicto de formato del B30 sigue
+        # Miden cobertura del corpus para ese perfil; el veredicto de formato sigue
         # siendo el de las 20. Gasto: 6 embeddings + 6 llamadas.
 
 Gasto con el archivo vacío: 20 embeddings + 20 llamadas de generación. Si se corta (por
@@ -45,7 +45,7 @@ from casos_evaluacion import CASOS_EVALUACION, PREGUNTAS_FAMILIA
 from indexar_corpus import RAIZ
 from registro_rag import guardar_registro, leer_registros
 
-ARCHIVO_MUESTRA = RAIZ / "muestra_formato_b30.jsonl"
+ARCHIVO_MUESTRA = RAIZ / "muestra_formato.jsonl"
 COLECCION_MUESTRA = "astroturismo_real"
 K_MUESTRA = 3
 TAMANO_MUESTRA = 20
@@ -113,7 +113,7 @@ def sin_contexto(registros, consultas):
 
 
 def archivo_para_k(k, base=ARCHIVO_MUESTRA):
-    """La muestra oficial (k=3) va a muestra_formato_b30.jsonl; otro k, a un archivo aparte."""
+    """La muestra oficial (k=3) va a muestra_formato.jsonl; otro k, a un archivo aparte."""
     return base if k == K_MUESTRA else base.with_name(f"{base.stem}_k{k}.jsonl")
 
 
@@ -162,7 +162,7 @@ def formatear_resumen(filas, fallos, faltan, veredicto):
 
 
 def leer_argumentos(argv=None):
-    parser = argparse.ArgumentParser(description="Muestra de 20 respuestas RAG para el Bloque 30.")
+    parser = argparse.ArgumentParser(description="Muestra de 20 respuestas RAG para revisar el formato.")
     grupo = parser.add_mutually_exclusive_group(required=True)
     grupo.add_argument("--revisar", action="store_true", help="solo revisa el .jsonl (sin API)")
     grupo.add_argument("--confirmar", action="store_true", help="corre las consultas que faltan (gasta cuota)")
@@ -196,7 +196,7 @@ def main(argv=None):
         consultas = sin_contexto(leer_registros(ARCHIVO_MUESTRA), consultas)
         print(f"Solo las {len(consultas)} sin contexto en la muestra oficial (k={K_MUESTRA}).")
     archivo = archivo_para_k(args.k, ARCHIVO_FAMILIA if args.familia else ARCHIVO_MUESTRA)
-    tipo = "muestra_familia" if args.familia else "muestra_b30"
+    tipo = "muestra_familia" if args.familia else "muestra_formato"
 
     if args.confirmar:
         registros = leer_registros(archivo)

@@ -1,4 +1,4 @@
-## Registro del ensayo de rate limit (Bloque 13)
+## Registro del ensayo de rate limit
 
 - Fecha: 2026-11-04 (hora de Chile)
 - Comando: `python src/cliente.py` (10 consultas seguidas con `consultar_modelo`, modelo `gemini-3.5-flash-lite`, nivel gratuito)

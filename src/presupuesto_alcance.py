@@ -1,6 +1,6 @@
-"""Bloque 33: presupuesto de alcance del proyecto de astroturismo (método de la página).
+"""Presupuesto de alcance del proyecto de astroturismo (método del ejemplo de referencia).
 
-Mismo código que la página; cambian las horas y la lista de funcionalidades. Las horas por RF
+Mismo código que el ejemplo de referencia; cambian las horas y la lista de funcionalidades. Las horas por RF
 son estimaciones del 30-11-2026: RF-02, RF-03 y RF-04 ya existen como herramientas o servicio,
 así que solo hay que exponerlas.
 

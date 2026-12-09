@@ -21,12 +21,12 @@ Thumbs.db
 *.log
 
 # Efemerides de Skyfield (se descargan solas). data/.gitkeep sí se sube: así la carpeta existe en
-# un clon limpio y el Dockerfile puede copiarla (Bloque 37).
+# un clon limpio y el Dockerfile puede copiarla.
 data/*
 !data/.gitkeep
 *.bsp
 
-# Logs del servicio si alguien los saca del volumen "registros" de compose.yaml (Bloque 38)
+# Logs del servicio si alguien los saca del volumen "registros" de compose.yaml
 registros/
 
 # Índices de Chroma (se regeneran con python src/indexar_corpus.py)
@@ -38,4 +38,4 @@ logs_rag.jsonl
 
 # Salidas locales que no se suben (27-11): descartes de la limpieza (texto del corpus) y experimento k=5
 descartes.txt
-muestra_formato_b30_k5.jsonl
+muestra_formato_k5.jsonl

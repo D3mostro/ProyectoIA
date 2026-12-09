@@ -1,12 +1,12 @@
-# Bloque 37: imagen del servicio de astroturismo (FastAPI + RAG + Luna + nubes).
+# Imagen del servicio de astroturismo (FastAPI + RAG + Luna + nubes).
 # Construir:  docker build -t astroturismo:0.1 .
 # Probar:     python verificar_dockerfile.py   y   python verificar_imagen.py astroturismo:0.1
 #
 # La clave de Gemini NO entra en la imagen (ni con ENV ni con ARG): se entrega al arrancar el
-# contenedor (Bloque 38). Sin clave, el servicio arranca igual y /consulta responde 503, o funciona
+# contenedor. Sin clave, el servicio arranca igual y /consulta responde 503, o funciona
 # en modo simulado con -e SERVICIO_SIMULADO=1.
 # El índice de Chroma (vectorstore/) tampoco entra: contiene el texto del corpus turístico, que no
-# se publica. Se monta como volumen al arrancar (Bloque 38).
+# se publica. Se monta como volumen al arrancar.
 
 # Misma versión de Python que el entorno local (README: desarrollado con 3.13).
 FROM python:3.13-slim

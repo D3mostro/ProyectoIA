@@ -1,6 +1,6 @@
-"""Bloque 35: servicio HTTP del planificador de astroturismo (FastAPI).
+"""Servicio HTTP del planificador de astroturismo (FastAPI).
 
-Tres capas, como pide la página: `esquemas.py` (contrato), `logica.py` (funcionalidad, sin HTTP)
+Tres capas: `esquemas.py` (contrato), `logica.py` (funcionalidad, sin HTTP)
 y `main.py` (endpoints). Se arranca desde la raíz del repo:
 
     uvicorn servicio.main:app --reload

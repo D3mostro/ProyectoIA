@@ -1,17 +1,17 @@
-"""Bloque 37: revisa las reglas del Dockerfile y del .dockerignore sin construir la imagen.
+"""Revisa las reglas del Dockerfile y del .dockerignore sin construir la imagen.
 
     python verificar_dockerfile.py              # Dockerfile de la raíz
     python verificar_dockerfile.py otro.Dockerfile
 
-Diferencias con la página (fallos o vacíos verificados):
+Diferencias con el ejemplo de referencia (fallos o vacíos verificados):
 - DF-5 revisaba solo el primer nombre de cada ENV: con "ENV A=1 GEMINI_API_KEY=x" no veía la
   clave. Aquí se revisan todos los nombres de la línea, en sus dos formas (A=1 B=2 y A valor).
 - DF-6 exige además "vectorstore": el índice de Chroma guarda el texto del corpus turístico, que
   no se publica, y una imagen se comparte como un archivo.
 - DF-8 (nueva): ningún "COPY . .", que copia el proyecto entero y es la vía más corta para que un
-  .env entre a la imagen. La página lo da como error frecuente, pero no lo revisaba.
+  .env entre a la imagen. El ejemplo de referencia lo da como error frecuente, pero no lo revisaba.
 - Las rutas se leen junto a este archivo, no donde esté la terminal, y el .dockerignore es el de
-  la carpeta del Dockerfile revisado (Bloque 38: la interfaz tiene el suyo en interfaz/).
+  la carpeta del Dockerfile revisado (la interfaz tiene el suyo en interfaz/).
 """
 import re
 import sys
@@ -110,7 +110,7 @@ def sin_secretos(ins):
 
 
 def ignora_lo_sensible(_):
-    # Bloque 38: cada imagen usa el .dockerignore de su carpeta de construcción (la del Dockerfile).
+    # Cada imagen usa el .dockerignore de su carpeta de construcción (la del Dockerfile).
     texto = leer(CARPETA / ".dockerignore")
     if texto is None:
         return False, "no existe .dockerignore"

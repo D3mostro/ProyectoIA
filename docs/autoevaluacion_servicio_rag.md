@@ -1,6 +1,6 @@
 # Gate 2: autoevaluación (27-11-2026)
 
-Puntajes propios de 0 a 100 con los pesos de la lección 20449, estimados después del ensayo real del 27-11 ([`gate2_ensayo.md`](gate2_ensayo.md)). Son una estimación honesta, no una nota: los puntos débiles van en la columna de evidencia.
+Puntajes propios de 0 a 100 con los pesos de la lección 20449, estimados después del ensayo real del 27-11 ([`ensayo_servicio_rag.md`](ensayo_servicio_rag.md)). Son una estimación honesta, no una nota: los puntos débiles van en la columna de evidencia.
 
 ## Criterios no compensables
 
@@ -15,11 +15,11 @@ Puntajes propios de 0 a 100 con los pesos de la lección 20449, estimados despu�
 
 | Dimensión | Peso | Puntaje | Evidencia y debilidades |
 |---|---:|---:|---|
-| pipeline_funcional | 0,25 | 90 | Índice persistido en `vectorstore/` con reindexado incremental (Bloque 25) y limpieza de chunks sin gastar embeddings; servicio único; un clon limpio usa `corpus/` |
+| pipeline_funcional | 0,25 | 90 | Índice persistido en `vectorstore/` con reindexado incremental y limpieza de chunks sin gastar embeddings; servicio único; un clon limpio usa `corpus/` |
 | recuperacion_citacion | 0,15 | 80 | Citas validadas y fuentes con nombre de archivo. Medido sobre el corpus turístico con 20 preguntas de turista (`CASOS_TURISTA`), k=3. El 27-11 dio recall 0,49 y MRR 0,42: en 7 de 9 fallos el chunk no nombraba el lugar. El 28-11, con nombre y comuna en los chunks de observatorios (`indexar_corpus.ENCABEZADOS`), recall 0,82 y MRR 0,68. El 29-11, con nombre, comuna y dirección también en las 722 piezas de fichas de oferentes (3981 chunks), recall 0,91, precisión 0,46 y MRR 0,80 (directas: recall 1,00; parafraseadas: 0,87; amplias: 0,75). El prompt activo `bdf353c850b0` (aprobado con `grafo_supervision.py`) pide nombrar el lugar: la respuesta real dice "Observatorio Migrantes, Paihuano" en vez de "la fuente [1]". Débil: 2 preguntas (perro en Combarbalá y luna llena) se re-etiquetaron después de ver los resultados, porque el chunk traído sí respondía; la precisión sigue baja (0,46); los sinónimos no mostraron efecto en dos mediciones; la muestra de 20 respuestas (R8) no se ha repetido con el índice nuevo |
-| costo_latencia | 0,10 | 85 | `registros_latencia_costo.jsonl` con corridas reales por etapa, tokens y costo (Bloque 28) |
-| personalizacion | 0,15 | 85 | `docs/decision_personalizacion.md`: decisión propia (RAG, sin PEFT) con puntaje y sensibilidad (Bloque 30) |
-| observabilidad | 0,15 | 90 | Un `trace_id` por consulta en todos los eventos, consumo real y costo (Bloque 31); la traza se reconstruye solo desde `logs_rag.jsonl` |
+| costo_latencia | 0,10 | 85 | `registros_latencia_costo.jsonl` con corridas reales por etapa, tokens y costo |
+| personalizacion | 0,15 | 85 | `docs/decision_personalizacion.md`: decisión propia (RAG, sin PEFT) con puntaje y sensibilidad |
+| observabilidad | 0,15 | 90 | Un `trace_id` por consulta en todos los eventos, consumo real y costo; la traza se reconstruye solo desde `logs_rag.jsonl` |
 | seguridad_gobernanza | 0,20 | 85 | Filtro de inyección sobre la pregunta y los `Document` recuperados en los tres flujos (`seguridad_rag.py`; 0 falsos positivos en 4003 chunks reales), prompts versionados con huella, `interrupt()` sobre la reserva y sobre el prompt, y matriz de 9 riesgos con los 2 ALTO conectados a supervisión. Débil: la supervisión de R2 es un procedimiento (correr `preflight.py` antes del push) y falta una corrida real de la reserva con el grafo |
 
 ```python

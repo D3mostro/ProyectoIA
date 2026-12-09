@@ -13,7 +13,7 @@ from consumir_gemini import MODELO, armar_peticion, extraer_texto, parsear_respu
 from comparar_modelos import enviar_con_reintentos  # reintenta con backoff si Google responde 429 o 503
 from banco import BANCO_DE_PROMPTS
 
-INTENTOS = 3  # mínimo pedido por la actividad; más repeticiones = medida más confiable
+INTENTOS = 3  # mínimo razonable; más repeticiones = medida más confiable
 PAUSA = 2  # segundos entre peticiones, para no gatillar el error 429
 RUTA_REGISTRO = Path(__file__).resolve().parent / "registro_resultados.json"
 

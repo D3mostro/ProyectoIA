@@ -1,11 +1,11 @@
-"""Bloque 38: revisa la entrega completa: composición, README, verificación cruzada y secretos.
+"""Revisa la entrega completa: composición, README, verificación cruzada y secretos.
 
     python verificar_entrega.py
 
-Diferencias con la página (fallos verificados):
-- En Skillnest se perdieron, al publicar, el patrón de archivos_existentes (quedó en 'r"(?'),
+Diferencias con el ejemplo de referencia (fallos verificados):
+- En el ejemplo publicado se perdieron, al publicar, el patrón de archivos_existentes (quedó en 'r"(?'),
   la función puertos_documentados entera y el patrón de los criterios de revision_valida (quedó
-  "[)]*", como en el Bloque 34). Se reconstruyen según lo que la página describe y su salida.
+  "[)]*", como en verificar_ficha_completa.py). Se reconstruyen según lo que el ejemplo de referencia describe y su salida.
 - ENT-4 no exige los archivos que git ignora (resultados que se generan al ejecutar, como
   docs/registro_pruebas.md antes de correr registrar_pruebas.py): un clon limpio no los tiene.
 - Las rutas son relativas a este archivo, no a la terminal.
@@ -151,7 +151,7 @@ def sin_secretos():
 
 
 COMPROBACIONES = [
-    ("ENT-1", "composicion con dos servicios", composicion_valida),
+    ("ENT-1", "composicion con varios servicios", composicion_valida),
     ("ENT-2", "README con las secciones", readme_con_secciones),
     ("ENT-3", "variables explicadas", variables_documentadas),
     ("ENT-4", "archivos citados existen", archivos_existentes),

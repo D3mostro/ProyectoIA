@@ -1,10 +1,10 @@
-"""Bloque 36: un solo formato para todos los errores del servicio.
+"""Un solo formato para todos los errores del servicio.
 
 Todos los errores responden {"codigo", "mensaje"} y, en los 422 de validación, "campos" con el
 campo y su problema. Nunca se devuelve el valor recibido (podría traer datos personales) ni el
 texto de una excepción imprevista (podría traer rutas o claves).
 
-Diferencias con la página (vacíos verificados):
+Diferencias con el ejemplo de referencia (vacíos verificados):
 - Los mensajes van en español, también los de Pydantic y Starlette, porque los lee una familia o
   un turista. Si aparece un tipo de error de Pydantic que no está traducido, se usa su texto en
   inglés: es mejor un mensaje en inglés que ocultar el problema.
@@ -12,8 +12,8 @@ Diferencias con la página (vacíos verificados):
   bien formado que no sirve, como 2026-13-40), `RecursoNoEncontrado` (404, un lugar sin
   coordenadas) y `ServicioNoDisponible` (503: falta la clave, se agotó la cuota o Open-Meteo no
   responde). El 503 dice qué hacer; el 500 no dice nada hacia fuera.
-- El registro del 500 lleva solo método, ruta y tipo de excepción, como en la página. Recuerda que
-  Uvicorn igual imprime la traza completa en su consola (Paso 6 de la página).
+- El registro del 500 lleva solo método, ruta y tipo de excepción, como en el ejemplo de referencia. Recuerda que
+  Uvicorn igual imprime la traza completa en su consola (Paso 6 del ejemplo de referencia).
 """
 import logging
 

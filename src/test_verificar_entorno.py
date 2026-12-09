@@ -1,4 +1,4 @@
-"""Gate 2: verificar_entorno.py sin red ni API."""
+"""verificar_entorno.py sin red ni API."""
 from langchain_core.embeddings import DeterministicFakeEmbedding
 
 from indexar_corpus import indexar, partir_en_chunks

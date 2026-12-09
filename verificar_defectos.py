@@ -1,10 +1,10 @@
-"""Bloque 39: introduce un defecto en una copia del proyecto y comprueba si una prueba lo ve.
+"""Introduce un defecto en una copia del proyecto y comprueba si una prueba lo ve.
 
     python verificar_defectos.py ARCHIVO "TEXTO_ACTUAL" "TEXTO_NUEVO" PRUEBA
 
 Se ejecuta desde la raíz del repositorio. Nunca toca tu código: trabaja sobre una copia temporal.
 
-Diferencias con la página:
+Diferencias con el ejemplo de referencia:
 - La copia deja fuera vectorstore/ y data/ (85 MB y 17 MB que ninguna prueba parcial necesita),
   chroma_db/ y registros/, para que sea rápida.
 - En PowerShell 5.1 las comillas dobles dentro de un argumento se pierden: para fragmentos con

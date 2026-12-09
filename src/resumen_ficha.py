@@ -1,4 +1,4 @@
-"""Bloque 34: resumen de la ficha (cobertura de criterios y horas del plan), sin juzgar.
+"""Resumen de la ficha (cobertura de criterios y horas del plan), sin juzgar.
 
     python src/resumen_ficha.py
 """

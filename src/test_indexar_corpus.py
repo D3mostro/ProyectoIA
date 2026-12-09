@@ -41,7 +41,7 @@ def test_recuperacion_devuelve_la_fuente(tmp_path):
     assert all("fuente" in doc.metadata for doc in resultado)
 
 
-# --- Bloque 25: robustez de la indexación (sin red: embeddings falsos y Chroma en tmp_path) ---
+# --- Robustez de la indexación (sin red: embeddings falsos y Chroma en tmp_path) ---
 import pytest
 from langchain_core.documents import Document
 

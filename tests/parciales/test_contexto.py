@@ -1,4 +1,4 @@
-"""Bloque 39, componente "formatear_contexto": arma el contexto numerado y el mapa numero -> fuente."""
+"""Componente "formatear_contexto": arma el contexto numerado y el mapa numero -> fuente."""
 import servicio  # noqa: F401  (agrega src/ al path)
 from langchain_core.documents import Document
 

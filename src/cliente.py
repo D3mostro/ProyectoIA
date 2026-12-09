@@ -55,7 +55,7 @@ def consultar_modelo(
 
 
 if __name__ == "__main__":  # solo corre al ejecutar este archivo, no al importarlo
-    # Ensayo del Bloque 13: muchas consultas seguidas para provocar un rate limit (429) a propósito.
+    # Ensayo de rate limit: muchas consultas seguidas para provocar un rate limit (429) a propósito.
     # Si no aparece ningún reintento, subir el número de peticiones.
     for i in range(10):
         try:

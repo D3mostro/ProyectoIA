@@ -1,6 +1,6 @@
-"""Bloque 34: verifica la ficha completa (secciones 1 a 5) y el registro de la revisión cruzada.
+"""Verifica la ficha completa (secciones 1 a 5) y el registro de la revisión cruzada.
 
-Código de la página con dos cambios: el patrón de los hallazgos estaba mal copiado en Skillnest
+Código del ejemplo de referencia con dos cambios: el patrón de los hallazgos estaba mal copiado en el ejemplo publicado
 (igual que en ficha_datos.py) y las rutas salen de la raíz del repo.
 
     python src/verificar_ficha_completa.py

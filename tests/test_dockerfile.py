@@ -1,4 +1,4 @@
-"""Bloque 37: las reglas de verificar_dockerfile.py, sin Docker (lee texto, no construye)."""
+"""Las reglas de verificar_dockerfile.py, sin Docker (lee texto, no construye)."""
 import sys
 from pathlib import Path
 
@@ -32,7 +32,7 @@ def test_el_ingenuo_de_la_pagina_falla_donde_debe():
 
 
 def test_detecta_la_clave_aunque_no_sea_la_primera_variable():
-    """La página solo miraba el primer nombre de cada ENV."""
+    """El ejemplo de referencia solo miraba el primer nombre de cada ENV."""
     for linea in ("ENV PYTHONUNBUFFERED=1 GEMINI_API_KEY=falsa", "ENV A=1 \\\n    GEMINI_API_KEY=falsa",
                   "ENV GEMINI_API_KEY falsa", "ARG GEMINI_API_KEY"):
         ok, evidencia = vd.sin_secretos(vd.instrucciones(f"FROM python:3.13-slim\n{linea}\n"))

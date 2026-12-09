@@ -1,16 +1,16 @@
-"""Bloques 35 y 36: la capa HTTP. Cada endpoint valida con su modelo y llama a una sola función de logica.
+"""La capa HTTP. Cada endpoint valida con su modelo y llama a una sola función de logica.
 
     uvicorn servicio.main:app --reload        # desde la raíz del repo; documentación en /docs
 
-Diferencias con la página (fallos o vacíos verificados):
+Diferencias con el ejemplo de referencia (fallos o vacíos verificados):
 - Los errores no se resuelven dentro de cada endpoint: `servicio/errores.py` los convierte todos al
-  mismo formato (Bloque 36). La página del Bloque 35 devolvía "sin informacion" con código 200 para
-  un pedido inexistente, y el ejemplo de la profesora devuelve "fuentes": ["manual.pdf"] cuando NO
+  mismo formato. El ejemplo de referencia devolvía "sin informacion" con código 200 para
+  un pedido inexistente, y otro ejemplo devuelve "fuentes": ["manual.pdf"] cuando NO
   encontró la respuesta.
 - Cada endpoint declara solo los errores que puede dar: /consulta no tiene 404 (no consulta un
   recurso) y /nubes sí (un lugar sin coordenadas). Todos los que llaman a un servicio externo
   declaran el 503.
-- La fecha se valida en dos pasos, como distingue la página: el formato (patrón AAAA-MM-DD, lo
+- La fecha se valida en dos pasos, en dos niveles: el formato (patrón AAAA-MM-DD, lo
   rechaza FastAPI) y que sea una fecha real (2026-13-40 tiene el formato pero no existe, lo
   rechaza logica con el mismo 422).
 """

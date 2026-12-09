@@ -1,4 +1,4 @@
-"""Bloque 27: métricas y evaluación de la recuperación, sin red (embeddings falsos, Chroma en tmp_path)."""
+"""Métricas y evaluación de la recuperación, sin red (embeddings falsos, Chroma en tmp_path)."""
 import pytest
 from langchain_core.embeddings import DeterministicFakeEmbedding
 from langchain_text_splitters import RecursiveCharacterTextSplitter
@@ -32,7 +32,7 @@ def vectorstore(tmp_path):
     return conectar(EMBEDDINGS, tmp_path)
 
 
-# --- Métricas: resultados esperados de la página (L1) ---
+# --- Métricas: resultados esperados del ejemplo de referencia ---
 
 def test_precision_y_recall_del_ejemplo_de_la_pagina():
     assert precision_at_k(["doc2", "doc0", "doc4"], {"doc0"}) == pytest.approx(1 / 3)
@@ -69,7 +69,7 @@ def test_todas_las_evidencias_calzan_con_el_corpus_real(vectorstore):
     con_respuesta = [r for r, c in zip(relevantes, CASOS_EVALUACION) if c["evidencias"]]
     assert all(con_respuesta)
     assert sum(1 for c in CASOS_EVALUACION if not c["evidencias"]) == 2
-    assert 8 <= len(CASOS_EVALUACION) - 2  # la página pide al menos 8 preguntas con respuesta
+    assert 8 <= len(CASOS_EVALUACION) - 2  # el ejemplo de referencia pide al menos 8 preguntas con respuesta
 
 
 def test_evidencia_que_no_calza_detiene_la_evaluacion(vectorstore):
@@ -85,7 +85,7 @@ def test_evidencia_con_fuente_equivocada_detiene_la_evaluacion(vectorstore):
 
 
 def test_etiquetas_sobreviven_a_cambiar_chunk_size(tmp_path, monkeypatch):
-    """Con ids fijos (como en la página) la etiqueta apuntaría a otro texto; con evidencias, no."""
+    """Con ids fijos (como en el ejemplo de referencia) la etiqueta apuntaría a otro texto; con evidencias, no."""
     caso = [{"pregunta": "x", "evidencias": [("fase_lunar.md", "iluminada en un 30 %")]}]
     ids_por_config = []
     for i, (size, overlap) in enumerate([(300, 50), (120, 20)]):
@@ -196,7 +196,7 @@ def test_evaluar_separa_grupos_y_calcula_mrr(vectorstore):
 
 
 def test_preguntas_amplias_tienen_varios_relevantes(vectorstore):
-    """Idea de la profesora: con 2-3 relevantes, precision@3 puede pasar de 0.33 y distingue configuraciones."""
+    """Con 2-3 relevantes, precision@3 puede pasar de 0.33 y distingue configuraciones."""
     amplias = [c for c in CASOS_EVALUACION if c.get("amplia")]
     assert len(amplias) == 5
     assert all(len(rel) >= 2 for rel in resolver_relevantes(vectorstore, amplias))
@@ -212,7 +212,7 @@ def test_precision_puede_superar_un_tercio_con_varios_relevantes():
     assert precision_at_k(["a", "b", "x"], {"a", "b"}) == pytest.approx(2 / 3)
 
 
-# --- Gate 2 (27-11): casos de turista sobre el corpus turístico ---
+# --- Casos de turista sobre el corpus turístico ---
 
 import os  # noqa: E402
 from pathlib import Path  # noqa: E402
@@ -236,7 +236,7 @@ class IndiceSinEmbeddings:
 
 
 @pytest.mark.skipif(not CARPETA_TURISTICA.is_dir(), reason="el corpus turístico no viene en el repo")
-def test_gate2_casos_turista_calzan_con_el_corpus_turistico():
+def test_casos_turista_calzan_con_el_corpus_turistico():
     chunks, ids = partir_en_chunks(CARPETA_TURISTICA, "*.txt")
     relevantes = er.resolver_relevantes(IndiceSinEmbeddings(chunks, ids), er.CASOS_TURISTA)
     for caso, rel in zip(er.CASOS_TURISTA, relevantes):
@@ -246,7 +246,7 @@ def test_gate2_casos_turista_calzan_con_el_corpus_turistico():
             assert rel == set()
 
 
-def test_gate2_casos_turista_cubren_los_cuatro_grupos():
+def test_casos_turista_cubren_los_cuatro_grupos():
     grupos = [er.grupo(c) for c in er.CASOS_TURISTA]
     assert len(er.CASOS_TURISTA) >= 15
     assert {"directa", "parafraseada", "amplia", "sin_respuesta"} <= set(grupos)
@@ -254,20 +254,20 @@ def test_gate2_casos_turista_cubren_los_cuatro_grupos():
     assert len(set(preguntas)) == len(preguntas)
 
 
-def test_gate2_fuente_calza_con_y_sin_carpeta_raiz():
+def test_fuente_calza_con_y_sin_carpeta_raiz():
     assert er.fuente_calza("observatorios_turisticos/cancana.txt", "observatorios_turisticos/cancana.txt")
     assert er.fuente_calza("originales/observatorios_turisticos/cancana.txt", "observatorios_turisticos/cancana.txt")
     assert not er.fuente_calza("originales/observatorios_turisticos/otra_cancana.txt", "cancana.txt")
     assert not er.fuente_calza(None, "cancana.txt")
 
 
-def test_gate2_casos_segun_coleccion():
+def test_casos_segun_coleccion():
     assert er.casos_para("astroturismo_real") == ("turista", er.CASOS_TURISTA)
     assert er.casos_para("astroturismo") == ("app", CASOS_EVALUACION)
     assert er.casos_para("astroturismo", "turista")[0] == "turista"
 
 
-def test_gate2_evaluar_usa_sinonimos_y_tope_de_oferentes(vectorstore, monkeypatch):
+def test_evaluar_usa_sinonimos_y_tope_de_oferentes(vectorstore, monkeypatch):
     consultas, selecciones = [], []
     original_retriever, original_sel = vectorstore.as_retriever, er.seleccionar_chunks
 
@@ -294,7 +294,7 @@ def test_gate2_evaluar_usa_sinonimos_y_tope_de_oferentes(vectorstore, monkeypatc
     assert selecciones == [caso[0]["pregunta"]] * 2  # el tope decide con la pregunta original
 
 
-def test_gate2_cli_sinonimos():
+def test_cli_sinonimos():
     assert er.configuraciones(leer_argumentos([])) == [True]
     assert er.configuraciones(leer_argumentos(["--sin-sinonimos"])) == [False]
     assert er.configuraciones(leer_argumentos(["--comparar-sinonimos"])) == [False, True]

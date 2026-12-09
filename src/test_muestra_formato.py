@@ -1,4 +1,4 @@
-"""Tests del Bloque 30: extracción de texto con varias partes y revisión de la muestra (sin red)."""
+"""Extracción de texto con varias partes y revisión de la muestra (sin red)."""
 import pytest
 
 from consumir_gemini import extraer_texto, motivo_de_termino, partes_de_texto
@@ -140,7 +140,7 @@ def test_sin_contexto_no_marca_respuestas_normales(texto):
 def test_archivo_para_k_separa_experimentos():
     from muestra_formato import ARCHIVO_MUESTRA, K_MUESTRA, archivo_para_k
     assert archivo_para_k(K_MUESTRA) == ARCHIVO_MUESTRA
-    assert archivo_para_k(5).name == "muestra_formato_b30_k5.jsonl"
+    assert archivo_para_k(5).name == "muestra_formato_k5.jsonl"
     assert archivo_para_k(5).parent == ARCHIVO_MUESTRA.parent
 
 

@@ -17,9 +17,9 @@ Los requisitos que necesito cumplir son:
 
 ## Diagrama de arquitectura
 
-![Diagrama de arquitectura (Gate 1)](diagrama_arquitectura_gate1.png)
+![Diagrama de arquitectura inicial](diagrama_arquitectura_inicial.png)
 
-El diagrama del Gate 1 (Bloque 8; el de la solución final está en `diagrama_arquitectura.png`, Bloque 33) muestra el flujo de la miniaplicación: el usuario hace una pregunta, `armar_peticion` arma la URL y el body con la clave cargada desde `.env`, `enviar_peticion` llama a la API, `extraer_texto` saca la respuesta y `calcular_costo` usa `usageMetadata` para mostrar el costo en USD. El modelo elegido en este documento es el que se usa en `armar_peticion` (la constante `MODELO` de `src/consumir_gemini.py`).
+El diagrama inicial (el de la solución final está en `diagrama_arquitectura.png`) muestra el flujo de la miniaplicación: el usuario hace una pregunta, `armar_peticion` arma la URL y el body con la clave cargada desde `.env`, `enviar_peticion` llama a la API, `extraer_texto` saca la respuesta y `calcular_costo` usa `usageMetadata` para mostrar el costo en USD. El modelo elegido en este documento es el que se usa en `armar_peticion` (la constante `MODELO` de `src/consumir_gemini.py`).
 
 ## Comparación de candidatos
 
@@ -63,7 +63,7 @@ Observación sobre las pruebas:
 Elegí el modelo **`gemini-3.5-flash-lite`** porque para mi aplicación **la velocidad de respuesta es clave**: un turista la consulta en el momento y se va a presentar en una demo en vivo.
 Lo que observé en las pruebas fue que respondió en 1,51 segundos en promedio, casi 5 veces más rápido que `gemini-3.1-flash-lite` (7,01 s) y unas 10 veces más rápido que `gemini-3.8-flash` (15,65 s), con tiempos muy estables (entre 1,39 y 1,80 s). Además, fue el único que no tuvo errores de saturación ni de límite de uso, y acertó en la pregunta de información actualizada (las visitas a ALMA están suspendidas).
 El criterio más relevante para mi decisión fue **la latencia**. El costo pesó poco: la diferencia con `gemini-3.1-flash-lite` es mínima (0,30 contra 0,25 USD por millón de tokens de entrada) y hoy uso el nivel gratuito. Además, `gemini-3.5-flash-lite` es estable y no tiene fecha de retiro.
-Una limitación que encontré en mi elección fue **la calidad**: sacó 3/6, un punto menos que `gemini-3.1-flash-lite`, y en la pregunta de Vicuña no mencionó las Gemínidas e inventó datos. Lo voy a compensar en el Gate 2, donde la app obtendrá los datos astronómicos con herramientas (fase lunar, visibilidad, pronóstico) y RAG sobre documentos de astroturismo, en vez de depender de lo que el modelo sabe de memoria.
+Una limitación que encontré en mi elección fue **la calidad**: sacó 3/6, un punto menos que `gemini-3.1-flash-lite`, y en la pregunta de Vicuña no mencionó las Gemínidas e inventó datos. Lo compensé en la etapa siguiente: la app obtiene los datos astronómicos con herramientas (fase lunar, visibilidad, pronóstico) y RAG sobre documentos de astroturismo, en vez de depender de lo que el modelo sabe de memoria.
 
 ## Alternativa descartada y por qué
 

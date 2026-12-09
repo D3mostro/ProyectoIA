@@ -1,6 +1,6 @@
-"""Bloque 30 (actividad Core): método de decisión de personalización aplicado al proyecto.
+"""Método de decisión de personalización aplicado al proyecto.
 
-Corre el método de cinco preguntas de la lección 20439 sobre dos casos reales del asistente de
+Corre el método de cinco preguntas sobre dos casos reales del asistente de
 astroturismo, muestra el análisis de sensibilidad (una respuesta cambiada a la vez) y genera el
 esqueleto de docs/decision_personalizacion.md. El documento final se completa a mano.
 
@@ -10,12 +10,12 @@ Uso (desde la raíz del repo):
 
 Solo Python estándar: no llama a ninguna API ni gasta cuota.
 
-Diferencias con el código de la página:
-- La página solo revisa que no quede ningún None. Un "si" o un "no" (string) pasa ese control y
+Diferencias con el código del ejemplo de referencia:
+- El ejemplo de referencia solo revisa que no quede ningún None. Un "si" o un "no" (string) pasa ese control y
   el "if" lo toma como verdadero sin avisar (la propia página lo advierte en "Si algo no sale
   como esperabas"). Aquí cada respuesta tiene que ser bool, y falta o sobra una clave da error.
-- La página escribe decision_personalizacion.md con open(..., "w") cada vez que se ejecuta:
-  correr el script de nuevo (la página lo pide en "Cómo se prueba") borra el documento que ya
+- El ejemplo de referencia escribe decision_personalizacion.md con open(..., "w") cada vez que se ejecuta:
+  correr el script de nuevo (el ejemplo de referencia lo pide en "Cómo se prueba") borra el documento que ya
   completaste a mano. Aquí el esqueleto va a un archivo aparte y nunca se sobrescribe.
 - El análisis de sensibilidad es una función reutilizable, no un bucle suelto.
 - Cada respuesta va acompañada de la evidencia que la sustenta, como pide la tabla del Paso 1.
@@ -47,7 +47,7 @@ def validar_respuestas(respuestas):
 
 
 def recomendar_estrategia(respuestas):
-    """Versión corregida de la lección 20439: devuelve todas las técnicas empatadas."""
+    """Versión corregida del método: devuelve todas las técnicas empatadas."""
     validar_respuestas(respuestas)
     puntos = {"RAG": 0, "Fine-tuning completo": 0, "PEFT": 0}
 
@@ -83,13 +83,13 @@ def analizar_sensibilidad(respuestas):
 
 
 def estimar_costo_de_etiquetar(num_ejemplos, minutos_por_ejemplo, costo_por_hora):
-    """Lección 20438: horas y costo del etiquetado humano."""
+    """Horas y costo del etiquetado humano."""
     horas = (num_ejemplos * minutos_por_ejemplo) / 60
     return horas, horas * costo_por_hora
 
 
 def generar_esqueleto_decision(problema, puntos, ganadoras):
-    """Lección 20440, Paso 2: esqueleto de las cuatro secciones."""
+    """Esqueleto de las cuatro secciones."""
     empate = len(ganadoras) > 1
     lineas = ["# Decision de personalizacion", "", "## 1. El problema", problema, "",
               "## 2. Resultado del metodo de decision"]
@@ -129,7 +129,7 @@ CASOS = {
             # trimestral); ALMA abrió visitas el 17 y 24-10 (anuncio del 02-10). Cumple el umbral
             # mensual en 2 de los últimos 3 meses (sin cambios encontrados en noviembre).
             "informacion_cambia_seguido": True,
-            # Muestra de 20 (muestra_formato_b30.jsonl, 23-11-2026): 0 fallos, umbral 3.
+            # Muestra de 20 (muestra_formato.jsonl, 23-11-2026): 0 fallos, umbral 3.
             # Ver src/muestra_formato.py.
             "problema_de_formato_o_tono": False,
             # 15 ejemplos etiquetados en src/dataset_tuning.py (< 200).
@@ -144,7 +144,7 @@ CASOS = {
         "problema": ("El agente tiene que elegir siempre la herramienta correcta (o ninguna) para "
                      "cada mensaje del usuario, con las mismas etiquetas."),
         "respuestas": {
-            # Las 5 intenciones y las 4 herramientas son fijas desde el Bloque 21.
+            # Las 5 intenciones y las 4 herramientas no han cambiado desde que se creó el agente.
             "informacion_cambia_seguido": False,
             # trazas_agente.jsonl: 16 turnos (4 consultas x 4 corridas), 16 elecciones correctas.
             "problema_de_formato_o_tono": False,

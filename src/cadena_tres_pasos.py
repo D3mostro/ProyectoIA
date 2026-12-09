@@ -14,7 +14,7 @@ CONSULTA_EJEMPLO = (
 
 def construir_cadena(modelo):
     # El modelo llega por parámetro (no se crea aquí) para poder reemplazarlo por un mock en las pruebas.
-    # Paso 1: clasifica la consulta en una sola palabra (la categoría también servirá para el enrutamiento del Bloque 19).
+    # Paso 1: clasifica la consulta en una sola palabra (la categoría también sirve para el enrutamiento).
     plantilla_clasificacion = PromptTemplate.from_template(
         "Clasifica la consulta de un turista en UNA sola categoría: "
         "lugar, evento, equipo o logistica. Responde solo con la palabra.\n\n"
@@ -41,7 +41,7 @@ def construir_cadena(modelo):
     paso_redaccion = plantilla_redaccion | modelo | StrOutputParser()
     paso_revision = plantilla_revision | modelo | StrOutputParser()
 
-    # assign (Bloque 19) agrega una clave nueva al diccionario sin perder las anteriores: la consulta original
+    # assign agrega una clave nueva al diccionario sin perder las anteriores: la consulta original
     # sigue viajando junto a la salida de cada paso. Dos diccionarios unidos con "|" no sirven: Python los mezcla.
     return (
         RunnablePassthrough.assign(categoria=paso_clasificacion)

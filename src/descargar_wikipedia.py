@@ -1,13 +1,13 @@
-"""Bloque 30: completa el corpus real con artículos de Wikipedia en español.
+"""Completa el corpus real con artículos de Wikipedia en español.
 
-En la muestra de 20 respuestas del Bloque 30, el modelo dijo "el contexto no alcanza" en 8.
+En la muestra de 20 respuestas de formato, el modelo dijo "el contexto no alcanza" en 8.
 Revisando los 46 .txt, la información de 5 de ellas no está en el corpus (qué es un año luz,
 el eclipse de 2020, el primer santuario de cielo oscuro, si hace falta telescopio para empezar
 y el mejor momento del mes para observar). Este script baja esos artículos con el mismo
 encabezado que los 38 que ya existen (Título, Fuente, Licencia, Descargado).
 
 Uso (desde la raíz del repo):
-    python src/descargar_wikipedia.py                  # baja la lista TITULOS_B30
+    python src/descargar_wikipedia.py                  # baja la lista TITULOS_WIKIPEDIA
     python src/descargar_wikipedia.py "Año luz" ...    # baja otros títulos
     python src/descargar_wikipedia.py --seco           # solo muestra qué bajaría
 
@@ -28,9 +28,9 @@ import requests
 RAIZ = Path(__file__).resolve().parent.parent
 CARPETA_DESTINO = RAIZ.parent.parent / "Corpus RAG astroturismo" / "originales" / "wikipedia_es"
 API = "https://es.wikipedia.org/w/api.php"
-CABECERAS = {"User-Agent": "ProyectoIA-curso/1.0 (uso educativo)"}
+CABECERAS = {"User-Agent": "ProyectoIA/1.0 (uso educativo)"}
 LICENCIA = "CC BY-SA 4.0 (Wikipedia en español)"
-TITULOS_B30 = [
+TITULOS_WIKIPEDIA = [
     "Año luz",
     "Eclipse solar del 14 de diciembre de 2020",
     "Astronomía amateur",
@@ -88,7 +88,7 @@ def guardar(titulo, texto, carpeta=CARPETA_DESTINO, forzar=False, hoy=None):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Baja artículos de es.wikipedia al corpus real.")
-    parser.add_argument("titulos", nargs="*", default=TITULOS_B30)
+    parser.add_argument("titulos", nargs="*", default=TITULOS_WIKIPEDIA)
     parser.add_argument("--destino", type=Path, default=CARPETA_DESTINO)
     parser.add_argument("--forzar", action="store_true", help="sobrescribe archivos existentes")
     parser.add_argument("--seco", action="store_true", help="no escribe nada")

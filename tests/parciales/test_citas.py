@@ -1,4 +1,4 @@
-"""Bloque 39, componentes "extraer_citas" y "validar_citas": separan citas reales de inventadas."""
+"""Componentes "extraer_citas" y "validar_citas": separan citas reales de inventadas."""
 import servicio  # noqa: F401  (agrega src/ al path)
 
 from recuperacion import extraer_citas, validar_citas

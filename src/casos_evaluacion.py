@@ -1,7 +1,7 @@
 from pipeline_texto import CASOS
 
 # 20 consultas de astroturismo con referencia escrita a mano .
-# Las 3 primeras son las del Bloque 15, varias de las nuevas traen fechas, cifras o negaciones a propósito, porque son los casos donde la métrica falla.
+# Las 3 primeras son las originales; varias de las nuevas traen fechas, cifras o negaciones a propósito, porque son los casos donde la métrica falla.
 CASOS_EVALUACION = CASOS + [
     {
         "consulta": "¿Cuándo es el máximo de la lluvia de meteoros Gemínidas?",

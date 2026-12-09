@@ -1,4 +1,4 @@
-# Bloque 38: imagen de la interfaz mínima. Se construye solo con lo que hay en interfaz/.
+# Imagen de la interfaz mínima. Se construye solo con lo que hay en interfaz/.
 FROM python:3.13-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \

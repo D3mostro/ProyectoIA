@@ -1,4 +1,4 @@
-"""Bloque 38: busca secretos donde suelen filtrarse: archivos del repo, git, .env.example e imagen.
+"""Busca secretos donde suelen filtrarse: archivos del repo, git, .env.example e imagen.
 
     python buscar_secretos.py                          # sin revisar imagen
     python buscar_secretos.py astroturismo/api:0.1     # también la imagen
@@ -6,10 +6,10 @@
 Los hallazgos se muestran con el valor oculto (las 3 primeras letras y ***), para que el propio
 script no escriba la clave en la terminal.
 
-Diferencias con la página (fallos verificados):
-- En Skillnest el bloque de constantes quedó cortado en 'NOMBRE = (r"(?' (el resto se perdió al
+Diferencias con el ejemplo de referencia (fallos verificados):
+- En el ejemplo publicado el bloque de constantes quedó cortado en 'NOMBRE = (r"(?' (el resto se perdió al
   publicar), y con él `archivos`, `ocultar`, `ASIGNACION`, `ASIGNACION_PY` y `NOMBRE_SECRETO`.
-  Se reconstruyen según lo que la página describe: nombre en mayúsculas con KEY, TOKEN, SECRET o
+  Se reconstruyen según lo que el ejemplo de referencia describe: nombre en mayúsculas con KEY, TOKEN, SECRET o
   PASSWORD, y un valor que parece valor (no vacío, no una referencia ${...} ni os.environ).
 - Solo se leen archivos de texto del repositorio y se saltan .venv, vectorstore, data y los
   archivos que git ignora: el corpus y el índice no son código y no se publican.

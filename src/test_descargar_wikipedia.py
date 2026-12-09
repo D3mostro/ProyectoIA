@@ -1,4 +1,4 @@
-"""Tests del Bloque 30: descarga de artículos de Wikipedia (sin red: sesión falsa)."""
+"""Descarga de artículos de Wikipedia (sin red: sesión falsa)."""
 from datetime import date
 
 import pytest

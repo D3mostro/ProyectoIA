@@ -1,4 +1,4 @@
-"""Bloque 41: el generador conserva lo manual y el verificador detecta un registro incoherente."""
+"""El generador conserva lo manual y el verificador detecta un registro incoherente."""
 import sys
 from pathlib import Path
 

@@ -1,7 +1,7 @@
 # Ficha de Diseño Funcional
 
 Proyecto: Planificador de astroturismo en Chile para familias y turistas.
-Bloques 33 y 34 (Módulo 3). Las secciones 1 a 3 parten de la declaración de alcance cerrada el 26-11-2026, ajustada al perfil turista/familia que se decidió el 27-11. Se verifica con `python src/verificar_ficha_completa.py` desde la raíz del repositorio.
+Las secciones 1 a 3 parten de la declaración de alcance cerrada el 26-11-2026, ajustada al perfil turista/familia que se decidió el 27-11. Se verifica con `python src/verificar_ficha_completa.py` desde la raíz del repositorio.
 
 ## 1. Problema de negocio
 Familias y turistas que planifican una noche de observación del cielo en el norte de Chile (Valle del Elqui, Combarbalá, San Pedro de Atacama) revisan a mano tres o cuatro fuentes distintas: el calendario lunar, el pronóstico de nubosidad y los horarios, precios y condiciones de los observatorios turísticos (edad mínima de los niños, mascotas, accesibilidad, anticipación de la reserva). Cada planificación toma unos 20 a 30 minutos (estimación del autor). Aun así, es común descubrir tarde que esa noche hay luna llena, que el cielo estará cubierto o que el observatorio no recibe a niños pequeños, y el viaje se pierde. Se espera que una familia sepa en menos de un minuto si la noche es apta, qué observatorio le sirve y de qué fuente sale cada dato.
@@ -54,10 +54,10 @@ Diagrama: docs/diagrama_arquitectura.png
 ## 5. Plan de construcción por hitos
 Horas disponibles: 45 h
 Margen de imprevistos: 9 h
-- H1 (6 h): Endpoints /consulta y /salud de FastAPI sobre servicio_rag, con validación de entrada y errores claros (Bloques 35 y 36). Cubre: RF-01, RF-02. Se comprueba con: CA-01, CA-02, CA-03, CA-04, CA-05.
+- H1 (6 h): Endpoints /consulta y /salud de FastAPI sobre servicio_rag, con validación de entrada y errores claros. Cubre: RF-01, RF-02. Se comprueba con: CA-01, CA-02, CA-03, CA-04, CA-05.
 - H2 (3 h): Endpoints /luna y /nubes que reutilizan los cálculos de las herramientas del agente. Cubre: RF-03, RF-04. Se comprueba con: CA-06, CA-07, CA-08.
-- H3 (7 h): Imagen Docker y Docker Compose con la clave fuera de la imagen y vectorstore/ como volumen (Bloques 37 y 38). Cubre: RF-05. Se comprueba con: CA-09.
-- H4 (6 h): Pruebas parciales, ejecución de punta a punta y matriz de pruebas con cuatro escenarios (Bloques 39 a 42). Cubre: RNF-01, RNF-02, RNF-04. Se comprueba con: CA-10, CA-11, CA-13.
-- H5 (14 h): Pruebas, README técnico, documentación de endpoints, prueba de instalación limpia y ensayo de la defensa (Bloques 43 a 45 y Gate 3). Cubre: RNF-03. Se comprueba con: CA-12.
+- H3 (7 h): Imagen Docker y Docker Compose con la clave fuera de la imagen y vectorstore/ como volumen. Cubre: RF-05. Se comprueba con: CA-09.
+- H4 (6 h): Pruebas parciales, ejecución de punta a punta y matriz de pruebas con cuatro escenarios. Cubre: RNF-01, RNF-02, RNF-04. Se comprueba con: CA-10, CA-11, CA-13.
+- H5 (14 h): Pruebas, README técnico, documentación de endpoints, prueba de instalación limpia y ensayo de la defensa. Cubre: RNF-03. Se comprueba con: CA-12.
 
 Cálculo: 45 h son 9 días hábiles de 5 h entre el 30-11 y el 11-12 (el 08-12 es feriado). El margen es el 20 % (9 h) y la reserva de pruebas, documentación y defensa es el 30 % (13,5 h, redondeada a 14 h en H5). Quedan 22 h de construcción (H1 a H4); `python src/presupuesto_alcance.py` da 22,5 h de presupuesto y 21 h pedidas por imprescindibles y deseables. Los deseables (reserva con aprobación y qué ver esta noche) no tienen hito: se hacen solo con horas que sobren del margen.

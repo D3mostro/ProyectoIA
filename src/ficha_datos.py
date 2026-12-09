@@ -1,8 +1,8 @@
-"""Bloque 34: lee la ficha en un diccionario (RF, RNF, cajones, criterios, hitos, horas).
+"""Lee la ficha en un diccionario (RF, RNF, cajones, criterios, hitos, horas).
 
-Código de la página con un arreglo: en Skillnest los dos patrones salieron sin las barras ni los
+Código del ejemplo de referencia con un arreglo: en el ejemplo publicado los dos patrones salieron sin las barras ni los
 paréntesis escapados ("([)]*)" y "NUMEROh"), y así no reconocían ningún criterio ni hito, ni
-siquiera en la ficha de ejemplo de la página. Restaurados, el resumen da lo mismo que la página.
+siquiera en su ficha de ejemplo. Restaurados, el resumen da lo mismo que el ejemplo de referencia.
 """
 import re
 

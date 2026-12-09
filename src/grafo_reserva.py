@@ -1,12 +1,12 @@
-"""Gate 2 (27-11): supervisión humana con interrupt() sobre la acción de mayor riesgo, la reserva.
+"""Supervisión humana con interrupt() sobre la acción de mayor riesgo, la reserva.
 
 La matriz de riesgos (R4) dice que la acción de mayor riesgo del sistema es reservar cupos en un
-observatorio, y el 4.º criterio no compensable del Gate 2 pide la supervisión "sobre la acción de
+observatorio, y la supervisión humana debe estar "sobre la acción de
 mayor riesgo". Hasta hoy el grafo con interrupt (grafo_supervision.py) cubría solo la activación de
 un prompt, y la reserva se aprobaba con un input() dentro de la herramienta del agente.
 
 Grafo de LangGraph: supervisar (interrupt con los datos de la reserva) -> aplicar.
-- Nada se ejecuta sin Command(resume=True). Solo el booleano True aprueba (como en el B32:
+- Nada se ejecuta sin Command(resume=True). Solo el booleano True aprueba (como en grafo_supervision.py:
   un "no" es un texto no vacío y sería verdadero).
 - `resolver_reserva` exige que haya una reserva pendiente en ese thread_id (no se aprueba dos
   veces) y que los datos que la persona revisó sean los pendientes (no se aprueba otra reserva).

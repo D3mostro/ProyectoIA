@@ -1,4 +1,4 @@
-"""Gate 2 (27-11): la reserva solo se ejecuta si el grafo se reanuda con True. Sin API."""
+"""La reserva solo se ejecuta si el grafo se reanuda con True. Sin API."""
 from unittest.mock import patch
 
 import pytest

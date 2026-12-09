@@ -1,4 +1,4 @@
-# Gate 2: ensayo funcional del servicio (27-11-2026)
+# Ensayo funcional del servicio (27-11-2026)
 
 Corrida real en el PC del autor (Windows, PowerShell, `.venv`), con la clave de Gemini en `.env` y la colección `astroturismo_real` (3948 chunks, corpus turístico limpio).
 

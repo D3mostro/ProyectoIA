@@ -16,7 +16,7 @@ try:
     vector = embeddings.embed_query("¿Estará despejado esta noche en Vicuña?")
 except Exception as error:
     print(describir_error_api(error))
-    raise SystemExit(1)  # la versión de la profesora seguía y caía en NameError
+    raise SystemExit(1)  # la versión de referencia seguía y caía en NameError
 
 print("Dimensión:", len(vector))
 print("Primeros valores:", vector[:5])

@@ -1,4 +1,4 @@
-"""Bloque 38: levanta la composición, la comprueba de punta a punta y la apaga, pase lo que pase.
+"""Levanta la composición, la comprueba de punta a punta y la apaga, pase lo que pase.
 
     python verificar_stack.py
 
@@ -6,7 +6,7 @@ Usa el .env de la raíz. Con SERVICIO_SIMULADO=1 no gasta cuota; con 0 y tu clav
 casos gasta 1 embedding y 1 llamada a Gemini (V-01) y la interfaz otro tanto (STK-5).
 Los puertos 8000 y 8080 deben estar libres (detén uvicorn si lo dejaste corriendo).
 
-Diferencias con la página: esperas de 60 s (una consulta real puede tardar más de 5 s), la
+Diferencias con el ejemplo de referencia: esperas de 60 s (una consulta real puede tardar más de 5 s), la
 pregunta es del proyecto, STK-4 muestra el modo y si hay clave, y STK-6 nombra los casos que fallan.
 """
 import json

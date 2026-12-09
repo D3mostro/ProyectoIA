@@ -1,28 +1,28 @@
-"""Bloque 28 (Core): registra la latencia y el costo real del flujo RAG completo.
+"""Registra la latencia y el costo real del flujo RAG completo.
 
-Corre preguntas del conjunto del B27 de punta a punta (embed de la pregunta, búsqueda en
+Corre preguntas del conjunto de evaluación de punta a punta (embed de la pregunta, búsqueda en
 Chroma, armado del prompt y generación con Gemini), mide cada etapa por separado y agrega
 una línea por consulta a `registros_latencia_costo.jsonl`.
 
-Diferencias con el código de la página y de la profesora (fallos verificados):
+Diferencias con los ejemplos de referencia (fallos verificados):
 - Conecta con `conectar()` (colección explícita). Sin `collection_name`, Chroma abre la
   colección "langchain", vacía, y mediría un prompt sin contexto sin dar ningún error.
-- Mide embed y búsqueda por separado, como pide la lección 1 (la actividad Core los junta).
+- Mide embed y búsqueda por separado (el ejemplo de referencia los junta).
   Para eso calcula el vector una vez y busca con `similarity_search_by_vector`.
 - Usa los tokens reales de la API (`usageMetadata`, incluidos los de razonamiento) y calcula
-  el costo con `calcular_costo` del cliente. La Core de la página no calcula costo.
+  el costo con `calcular_costo` del cliente. El ejemplo de referencia no calcula costo.
 - Los reintentos ante 429 o timeouts no inflan la latencia: el tiempo de cada etapa es el
   del intento que funcionó, y la espera entre intentos se guarda aparte.
-- Costo, tokens y factor de crecimiento se guardan como números (la profesora los guarda como
+- Costo, tokens y factor de crecimiento se guardan como números (el código de referencia los guarda como
   texto y no se pueden promediar). Si la API no devuelve el uso, quedan en null sin caerse.
-- Guarda la respuesta y sus citas válidas e inventadas (idea de la profesora): costo y
+- Guarda la respuesta y sus citas válidas e inventadas: costo y
   calidad quedan en la misma línea.
 - Una consulta que falla también deja su línea, con el error y la etapa donde falló.
 - Con varios k, la pregunta se embebe una sola vez: comparar k=3 y k=6 no duplica el gasto
   de embeddings.
-- Bloque 30: cada línea guarda también `finish_reason` y `partes_texto`, y la respuesta se arma
+- Cada línea guarda también `finish_reason` y `partes_texto`, y la respuesta se arma
   con todas las partes de texto (antes solo con la primera, y una respuesta quedó cortada).
-- Gate 2 (27-11): mismo filtro de inyección que el servicio (pregunta y chunks, riesgo R5),
+- 27-11: mismo filtro de inyección que el servicio (pregunta y chunks, riesgo R5),
   sinónimos de turista en el embedding, colección turística por defecto y preguntas por defecto
   de turista (antes eran sobre la app).
 """
@@ -71,7 +71,7 @@ from registro_prompts import prompt_activo
 ARCHIVO_REGISTROS = RAIZ / "registros_latencia_costo.jsonl"
 KS_POR_DEFECTO = (3, 6)
 
-# Tres preguntas de turista del B27 (CASOS_TURISTA), de distinto largo y tipo (directa,
+# Tres preguntas de turista de la evaluación (CASOS_TURISTA), de distinto largo y tipo (directa,
 # parafraseada, amplia). Hasta el 27-11 eran preguntas sobre la app.
 PREGUNTAS_POR_DEFECTO = [
     "¿Desde qué edad se recomienda el tour en familia de Cancana?",
@@ -112,7 +112,7 @@ def con_cronometro(reintentar, operacion):
 
 
 def aprox_tokens(texto):
-    """Heurística de la lección 1 (~4 caracteres por token). Solo para compararla con la real."""
+    """Heurística (~4 caracteres por token). Solo para compararla con la real."""
     return len(texto) // 4
 
 
@@ -163,7 +163,7 @@ def registrar_pregunta(
         "modelo": modelo,
         "tipo": tipo,
     }
-    if detectar_inyeccion(pregunta):  # Gate 2: no se gasta el embedding ni la generación
+    if detectar_inyeccion(pregunta):  # no se gasta el embedding ni la generación
         bloqueo = ConsultaBloqueada("trae instrucciones para cambiar el comportamiento del modelo")
         return [_registro_error(base, k, "filtro_inyeccion", bloqueo) for k in ks]
     consulta = consulta_para_buscar(pregunta)
@@ -186,14 +186,14 @@ def _registrar_k(pregunta, vector, info_embed, k, vectorstore, base, enviar, mod
     try:
         with medir(tiempos, "busqueda_vectorial"):
             candidatos = vectorstore.similarity_search_by_vector(vector, k=k * FACTOR_CANDIDATOS)
-            candidatos, descartados = separar_documentos_sospechosos(candidatos)  # Gate 2, R5
+            candidatos, descartados = separar_documentos_sospechosos(candidatos)  # riesgo R5
             chunks = seleccionar_chunks(candidatos, pregunta, k)  # tope de fichas de oferentes
         if not chunks:
             raise SinContexto("La búsqueda no trajo chunks: revisa colección y carpeta del índice.")
 
         etapa = "armado_prompt"
         with medir(tiempos, "armado_prompt"):
-            activo = prompt_activo()  # B32: la versión aprobada, no una constante
+            activo = prompt_activo()  # la versión aprobada, no una constante
             contexto, citas = formatear_contexto(chunks)
             prompt = activo.plantilla.format(contexto=contexto, pregunta=pregunta)
 
@@ -224,7 +224,7 @@ def _registrar_k(pregunta, vector, info_embed, k, vectorstore, base, enviar, mod
         "factor_crecimiento": round(len(prompt) / len(pregunta), 1),
         "costo_usd": round(costo, 8) if costo is not None else None,
         "respuesta": respuesta,
-        # Bloque 30: para detectar respuestas cortadas (MAX_TOKENS) o divididas en varias partes.
+        # Para detectar respuestas cortadas (MAX_TOKENS) o divididas en varias partes.
         "finish_reason": motivo_de_termino(datos),
         "partes_texto": len(partes_de_texto(datos)),
         "citas": citas,
@@ -251,19 +251,19 @@ def huella_texto(texto):
 
 
 def preguntas_de_evaluacion():
-    """Preguntas fijas, escritas a mano para medir (B27, B30 y perfil familia).
+    """Preguntas fijas, escritas a mano para medir (evaluación, muestra de formato y perfil familia).
 
     Solo de estas se guarda el texto en los .jsonl versionados: son nuestras, no de un usuario.
     """
-    from casos_evaluacion import CASOS_EVALUACION as CASOS_B30, PREGUNTAS_FAMILIA
-    from evaluacion_recuperacion import CASOS_EVALUACION as CASOS_B27, CASOS_TURISTA
+    from casos_evaluacion import CASOS_EVALUACION as CASOS_FORMATO, PREGUNTAS_FAMILIA
+    from evaluacion_recuperacion import CASOS_EVALUACION as CASOS_RECUPERACION, CASOS_TURISTA
 
-    return ({c["consulta"] for c in CASOS_B30} | {c["pregunta"] for c in CASOS_B27 + CASOS_TURISTA}
+    return ({c["consulta"] for c in CASOS_FORMATO} | {c["pregunta"] for c in CASOS_RECUPERACION + CASOS_TURISTA}
             | set(PREGUNTAS_FAMILIA) | set(PREGUNTAS_POR_DEFECTO))
 
 
 def para_guardar(registro, conocidas=None):
-    """Gate 2 (no compensable 3, riesgo R2): una pregunta libre no se guarda en texto.
+    """Una pregunta libre no se guarda en texto.
 
     Si la pregunta no es de evaluación, la pregunta y la respuesta se reemplazan por largo y
     huella. Las métricas (tiempos, tokens, costo, citas) quedan igual.
@@ -355,7 +355,7 @@ def formatear_resumen(resumen):
 
 def leer_argumentos(argv=None):
     parser = argparse.ArgumentParser(description="Registra latencia y costo del flujo RAG completo.")
-    parser.add_argument("preguntas", nargs="*", help="preguntas (por defecto, 3 de turista del B27)")
+    parser.add_argument("preguntas", nargs="*", help="preguntas (por defecto, 3 de turista de la evaluación)")
     parser.add_argument("-k", type=int, nargs="+", default=list(KS_POR_DEFECTO), help="uno o más k, ej. -k 3 6")
     parser.add_argument("--coleccion", default=None,
                         help="por defecto, astroturismo_real si tiene chunks; si no, astroturismo")

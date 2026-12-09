@@ -1,4 +1,4 @@
-"""Bloque 36: tabla de casos del servicio de astroturismo, válidos (V-) e inválidos (I-).
+"""Tabla de casos del servicio de astroturismo, válidos (V-) e inválidos (I-).
 
 La misma tabla se ejecuta desde dentro (tests/test_api.py, con TestClient) y desde fuera
 (cliente_externo.py y registrar_pruebas.py, con httpx2 contra el servicio en marcha).
@@ -6,7 +6,7 @@ La misma tabla se ejecuta desde dentro (tests/test_api.py, con TestClient) y des
 "contiene" es un fragmento que señala el comportamiento (un código, un campo, una fase), no la
 redacción, para que la prueba no se rompa si cambia el texto de una respuesta.
 
-Diferencias con la tabla de la página:
+Diferencias con la tabla del ejemplo de referencia:
 - V-01 busca '"estado":"ok"' y no el nombre de una fuente: así la tabla vale igual con el modelo
   real y con el simulado (el simulado no recupera el corpus turístico). Que la fuente sea
   space_san_pedro.txt lo comprueba CA-02 en verificar_servicio.py, que sí gasta cuota.
@@ -16,7 +16,7 @@ Diferencias con la tabla de la página:
 - Las fechas de /nubes se calculan al importar (hoy y hoy + 30 días): el pronóstico solo existe
   para los próximos 16 días, así que una fecha fija dejaría de servir.
 
-ejecutar_caso es la de la página, sin cambios.
+ejecutar_caso es la del ejemplo de referencia, sin cambios.
 """
 from datetime import date, timedelta
 

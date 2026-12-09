@@ -13,7 +13,7 @@ from revision_manual import unir_con_resultados
 
 
 def test_contar_coincidencias_no_cuenta_repeticiones_de_mas():
-    # Con set() del Bloque 15 esto coincidía 100 %; Counter toma el mínimo de cada palabra
+    # Con set() esto coincidía 100 %; Counter toma el mínimo de cada palabra
     assert contar_coincidencias(["el", "gato"], ["el", "gato", "el", "gato"]) == 2
 
 
@@ -37,7 +37,7 @@ def test_respuesta_identica_f1_uno():
     assert calcular_metricas("Cielo despejado en Atacama.", "cielo despejado en atacama")["f1"] == 1.0
 
 
-# Límites de la métrica (lección 2): se prueban para dejar documentado que existen
+# Límites de la métrica: se prueban para dejar documentado que existen
 def test_limite_sinonimo_perfecto_castiga_respuesta_correcta():
     assert calcular_metricas("El auto es veloz.", "El vehículo es rápido.")["f1"] == pytest.approx(0.5)
 

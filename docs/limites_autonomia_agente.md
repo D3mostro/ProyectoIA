@@ -12,7 +12,7 @@ No hay herramientas de riesgo medio.
 
 ## Herramientas que requieren aprobación humana
 
-- `reservar_cupo_observatorio`: primero valida los datos con `ArgumentosReserva` (ver "Segunda corrección"); si son inválidos, no pide aprobación. Si son válidos, llama a `esperar_aprobacion` antes de reservar y registra la decisión con `registrar_aprobacion` (herramienta, argumentos, aprobado, momento), se apruebe o no. Si nadie responde a tiempo (`SEGUNDOS_PARA_APROBAR`: 300 s por defecto, 60 s en la demo del `__main__`), la reserva queda **no aprobada**. La espera usa un hilo y una cola en vez del `select()` del curso, porque `select()` no funciona sobre la entrada estándar en Windows.
+- `reservar_cupo_observatorio`: primero valida los datos con `ArgumentosReserva` (ver "Segunda corrección"); si son inválidos, no pide aprobación. Si son válidos, llama a `esperar_aprobacion` antes de reservar y registra la decisión con `registrar_aprobacion` (herramienta, argumentos, aprobado, momento), se apruebe o no. Si nadie responde a tiempo (`SEGUNDOS_PARA_APROBAR`: 300 s por defecto, 60 s en la demo del `__main__`), la reserva queda **no aprobada**. La espera usa un hilo y una cola en vez de `select()`, porque `select()` no funciona sobre la entrada estándar en Windows.
 - `consultar_fase_lunar` y `pronosticar_nubes` no piden aprobación: son de solo lectura, y pedir confirmación en cada consulta haría que quien aprueba termine aprobando por costumbre.
 
 Límites conocidos de esta implementación:
@@ -33,7 +33,7 @@ Cada consulta del `__main__` se guarda con `registrar_traza` como una línea en 
   - Una respuesta final con un porcentaje de luna o de nubes que no aparece en ninguna observación: el agente lo inventó.
   - En sesiones con memoria, un segundo turno que responde sobre otra fecha u otro lugar que el del turno anterior.
 
-Comandos para revisar el archivo en PowerShell (equivalentes a `wc -l` y `grep -c` del curso):
+Comandos para revisar el archivo en PowerShell (equivalentes a `wc -l` y `grep -c`):
 
 ```powershell
 (Get-Content trazas_agente.jsonl).Count

@@ -1,17 +1,17 @@
-"""Bloque 35: la funcionalidad del servicio, sin nada de HTTP.
+"""La funcionalidad del servicio, sin nada de HTTP.
 
 Reutiliza lo que ya existe en src/ y no lo duplica:
 - /consulta: `servicio_rag.ejecutar_servicio` (filtro de inyección, recuperación k=3, prompt
   activo del registro, citas validadas y logging con trace_id sin texto).
 - /luna y /nubes: los cálculos de las herramientas del agente (`agente_con_herramientas`).
 
-Como pide la página, nada se conecta al importar: el índice, el logger y el cliente se arman la
+Nada se conecta al importar: el índice, el logger y el cliente se arman la
 primera vez que se usan. Así /docs y /salud funcionan sin clave de Gemini. Con la variable de
 entorno SERVICIO_SIMULADO=1 se usa el modo sin API de servicio_rag (embeddings y modelo falsos), y
 el log va a un archivo temporal en vez de logs_rag.jsonl.
 
 Errores: `EntradaInvalida` (dato del usuario que no sirve, la API responde 422),
-`RecursoNoEncontrado` (Bloque 36: un lugar bien escrito sin coordenadas, 404) y
+`RecursoNoEncontrado` (un lugar bien escrito sin coordenadas, 404) y
 `ServicioNoDisponible` (falta la clave, no hay índice, cuota agotada o servicio externo caído,
 la API responde 503). Cualquier otro error es un fallo del programa y queda como 500, con un
 mensaje genérico (ver servicio/errores.py).
@@ -64,7 +64,7 @@ def _obtener_motor(archivo_logs=None):
             from logging_rag import ARCHIVO_LOGS, configurar_logger
             from servicio_rag import preparar_real, preparar_simulado
 
-            # SERVICIO_LOGS (Bloque 37): en el contenedor el código es de solo lectura para el usuario
+            # SERVICIO_LOGS: en el contenedor el código es de solo lectura para el usuario
             # "app", así que el log va a una carpeta propia (/app/registros) que sí puede escribir.
             real = os.environ.get("SERVICIO_LOGS") or ARCHIVO_LOGS
             configurar_logger(archivo_logs or (LOG_SIMULADO if simulado() else real), consola=False)
@@ -78,7 +78,7 @@ def _obtener_motor(archivo_logs=None):
 
 def salud():
     """Colección que usará /consulta y su tamaño, leyendo Chroma directo: no gasta embeddings."""
-    # Bloque 38: entorno y si hay clave (nunca cuál), para comprobar la configuración desde fuera.
+    # Entorno y si hay clave (nunca cuál), para comprobar la configuración desde fuera.
     configuracion = {"entorno": config.entorno(),
                      "modelo": "configurado" if config.modelo_configurado() else "sin clave"}
     if simulado() and not _motor:  # el índice simulado se arma en la primera consulta, no aquí

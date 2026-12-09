@@ -1,13 +1,13 @@
-"""Bloque 35: el contrato de la API. Cada campo tiene descripción y los de entrada, un ejemplo.
+"""El contrato de la API. Cada campo tiene descripción y los de entrada, un ejemplo.
 
-Diferencias con el ejemplo de la página (que no valida nada hasta el Bloque 36):
+Diferencias con el ejemplo de referencia (que no valida nada):
 - La pregunta tiene largo mínimo y máximo: una pregunta vacía es 422 antes de gastar un
   embedding (criterio CA-03 de la ficha) y una de 5000 caracteres no llega al modelo.
 - La respuesta trae "estado" y "trace_id": el estado dice si la respuesta cita fuentes, si
   reconoce que el contexto no alcanza o si la pregunta se bloqueó, y el trace_id permite
   buscar la consulta en logs_rag.jsonl sin guardar su texto.
 
-Bloque 36: la pregunta pide al menos 3 caracteres (como la página: menos no tiene contenido) y los
+La pregunta pide al menos 3 caracteres (como el ejemplo de referencia: menos no tiene contenido) y los
 errores usan `ErrorRespuesta` (codigo, mensaje y, si aplica, campos), sin repetir el valor recibido.
 """
 from typing import Annotated, Literal

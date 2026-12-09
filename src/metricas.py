@@ -54,7 +54,7 @@ def peores_casos(resultados: list[dict], cantidad: int = 3) -> list[dict]:
 
 
 def muestra_para_revisar(resultados: list[dict], cantidad: int = 5) -> list[dict]:
-    """Junta los casos de F1 más bajo y más alto para leerlos a mano (Bloque 17), sin repetir ninguno."""
+    """Junta los casos de F1 más bajo y más alto para leerlos a mano, sin repetir ninguno."""
     ordenados = sorted(resultados, key=lambda r: r["f1"])
     if len(ordenados) <= 2 * cantidad:
         return ordenados  # con pocos resultados, [:5] + [-5:] contaría dos veces los del medio
@@ -62,7 +62,7 @@ def muestra_para_revisar(resultados: list[dict], cantidad: int = 5) -> list[dict
 
 
 def numerar_resultados(resultados: list[dict]) -> list[dict]:
-    """Pone un "id" (1, 2, 3...) al inicio de cada resultado, según su orden (adoptado del código de la profesora)."""
+    """Pone un "id" (1, 2, 3...) al inicio de cada resultado, según su orden."""
     return [
         {"id": numero, **{clave: valor for clave, valor in r.items() if clave != "id"}}
         for numero, r in enumerate(resultados, start=1)
@@ -87,7 +87,7 @@ def cargar_resultados() -> list[dict]:
 
 
 if __name__ == "__main__":
-    # 20 consultas con referencia (Bloque 17): las 3 del Bloque 15 más 17 nuevas
+    # 20 consultas con referencia: las 3 originales más 17 nuevas
     pendientes = {caso["consulta"] for caso in CASOS_EVALUACION}
     resultados = [r for r in cargar_resultados() if r["consulta"] in pendientes]
     ya_medidas = {r["consulta"] for r in resultados}

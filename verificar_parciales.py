@@ -1,10 +1,10 @@
-"""Bloque 39: comprueba que el plan de pruebas parciales y sus archivos cumplen las cinco reglas.
+"""Comprueba que el plan de pruebas parciales y sus archivos cumplen las cinco reglas.
 
     python verificar_parciales.py
 
 Se ejecuta desde la raíz del repositorio (busca docs/pruebas_parciales.md).
 
-Diferencia con la página: lee la salida de pytest como UTF-8 (en Windows `text=True` usa cp1252).
+Diferencia con el ejemplo de referencia: lee la salida de pytest como UTF-8 (en Windows `text=True` usa cp1252).
 """
 import re
 import subprocess

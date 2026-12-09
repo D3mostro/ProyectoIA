@@ -1,4 +1,4 @@
-"""Bloque 36: la tabla de casos.py, ejecutada desde dentro con el TestClient de FastAPI.
+"""La tabla de casos.py, ejecutada desde dentro con el TestClient de FastAPI.
 
 Sin cuota ni red: /consulta usa el modo simulado (SERVICIO_SIMULADO=1) y la llamada a Open-Meteo
 se reemplaza por una respuesta fija. Lo que sí se ejecuta es el código propio de cada endpoint,
@@ -59,7 +59,7 @@ def test_caso(cliente, caso):
 
 
 def test_error_interno_no_muestra_el_mensaje(cliente, monkeypatch, caplog):
-    """Paso 6 de la página: un 500 responde genérico y registra solo método, ruta y tipo."""
+    """Paso 6 del ejemplo de referencia: un 500 responde genérico y registra solo método, ruta y tipo."""
     def falla(fecha):
         raise RuntimeError("clave secreta abc123")
 
@@ -89,7 +89,7 @@ def test_docs_declara_solo_los_errores_de_cada_endpoint(cliente):
 
 
 def test_cobertura_de_la_tabla():
-    """Paso 5 de la página, más ids únicos y un caso válido por endpoint."""
+    """Paso 5 del ejemplo de referencia, más ids únicos y un caso válido por endpoint."""
     from registrar_pruebas import verificar_cobertura
 
     endpoints = ["/consulta", "/luna", "/nubes", "/salud"]

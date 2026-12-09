@@ -1,4 +1,4 @@
-"""Bloque 32: dos controles de la matriz de riesgos que antes eran solo intenciones.
+"""Dos controles de la matriz de riesgos que antes eran solo intenciones.
 
 1. Vigencia de los .txt de observatorios (riesgo ALTO "horarios o cupos vencidos").
    Cada .txt trae "Descargado: AAAA-MM-DD" en el encabezado. Si alguno tiene más de 30 días,
@@ -9,8 +9,8 @@
    30 días. Volver a descargar los .txt también renueva la vigencia.
 
 2. Datos personales en los .jsonl versionados (riesgo ALTO "texto del usuario en GitHub").
-   `trazas_agente.jsonl`, `registros_latencia_costo.jsonl` y `muestra_formato_b30.jsonl` son
-   evidencia de entregas (B23, B28, B30), así que no se sacan del repo. En cambio, `preflight.py`
+   `trazas_agente.jsonl`, `registros_latencia_costo.jsonl` y `muestra_formato.jsonl` son
+   evidencia de mediciones, así que no se sacan del repo. En cambio, `preflight.py`
    falla si alguno contiene un correo, un RUT o un celular chileno. No detecta nombres propios.
 
 Uso:
@@ -31,7 +31,7 @@ CARPETA_OBSERVATORIOS = (RAIZ.parent.parent / "Corpus RAG astroturismo" / "origi
 ARCHIVO_REVISION = RAIZ / "revision_observatorios.json"
 DIAS_VIGENCIA = 30
 JSONL_VERSIONADOS = ("trazas_agente.jsonl", "registros_latencia_costo.jsonl",
-                     "muestra_formato_b30.jsonl")
+                     "muestra_formato.jsonl")
 
 PATRON_DESCARGA = re.compile(r"Descargado:\s*(\d{4}-\d{2}-\d{2})")
 PATRONES_PII = {
@@ -171,7 +171,7 @@ def problemas_pii(raiz=RAIZ, archivos=JSONL_VERSIONADOS):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description="Controles de vigencia y datos personales (B32).")
+    parser = argparse.ArgumentParser(description="Controles de vigencia y datos personales.")
     parser.add_argument("--confirmar", metavar="REVISOR", help="registra la revisión humana")
     parser.add_argument("--nota", default="", help="qué se revisó (obligatoria con --confirmar)")
     args = parser.parse_args(argv)

@@ -1,4 +1,4 @@
-"""Bloque 29: pruebas del dataset de tuning y de su validador (sin red ni API)."""
+"""Pruebas del dataset de tuning y de su validador (sin red ni API)."""
 import json
 from collections import Counter
 
@@ -75,7 +75,7 @@ def test_validador_detecta_output_malo(output, esperado):
 
 
 def test_validador_no_se_cae_con_numero():
-    # En la página, json.loads("5") -> int y `clave in 5` lanza TypeError.
+    # En el ejemplo de referencia, json.loads("5") -> int y `clave in 5` lanza TypeError.
     validar_dataset([E(text_input="a", output="5")])
 
 

@@ -1,7 +1,7 @@
-"""Bloques 24-25 (Core): indexa el corpus de astroturismo en Chroma, una sola vez.
+"""Indexa el corpus de astroturismo en Chroma, una sola vez.
 
-Las consultas (Bloque 26) se reconectan con `conectar()`; nunca vuelven a indexar.
-B25: lotes con reintentos ante 429, reemplazo por documento sin huérfanos,
+Las consultas se reconectan con `conectar()`; nunca vuelven a indexar.
+Lotes con reintentos ante 429, reemplazo por documento sin huérfanos,
 validación local antes de gastar cuota y corpus/colección configurables por CLI.
 """
 import argparse
@@ -22,7 +22,7 @@ CARPETA_VECTORSTORE = RAIZ / "vectorstore"
 COLECCION = "astroturismo"
 MODELO_EMBEDDINGS = "models/gemini-embedding-001"
 
-# Recursivo porque el corpus tiene párrafos con una idea cada uno (L2 del B24).
+# Recursivo porque el corpus tiene párrafos con una idea cada uno .
 # 300 caracteres ≈ un párrafo; 50 de solape (~17 %) para no perder una idea que cruce el corte.
 SPLITTER = RecursiveCharacterTextSplitter(chunk_size=300, chunk_overlap=50)
 
@@ -32,7 +32,7 @@ PATRON_COLECCION = re.compile(r"^[a-zA-Z0-9][a-zA-Z0-9._-]{1,510}[a-zA-Z0-9]$")
 PATRON_RETRY = re.compile(r"retry_delay\s*\{\s*seconds:\s*(\d+)|retryDelay['\"]?\s*:\s*['\"]?(\d+)")
 
 
-# 27-11 (medición B27 sobre el corpus turístico): en 7 de las 9 preguntas que fallaron, el chunk
+# 27-11 (evaluación de la recuperación sobre el corpus turístico): en 7 de las 9 preguntas que fallaron, el chunk
 # correcto no nombra el lugar ("Valores Adultos: $20.000..." es de Cancana, pero no lo dice). Con
 # chunks de 300 caracteres el nombre queda solo en el primero. Se antepone el nombre y la comuna
 # a cada chunk de las páginas de observatorios (las fichas de oferentes ya traen sus campos).
@@ -250,7 +250,7 @@ def indexar(chunks, ids, embeddings, carpeta=CARPETA_VECTORSTORE, coleccion=COLE
     return vectorstore
 
 
-# Gate 2: un clon limpio solo tiene corpus/*.md (colección "astroturismo"); el corpus turístico
+# Un clon limpio solo tiene corpus/*.md (colección "astroturismo"); el corpus turístico
 # real ("astroturismo_real") vive solo en el PC de German. Se usa la primera que tenga chunks.
 COLECCIONES_PREFERIDAS = ("astroturismo_real", COLECCION)
 
@@ -319,7 +319,7 @@ if __name__ == "__main__":
     except ValueError as error:
         raise SystemExit(str(error))
     fuentes = len({c.metadata["fuente"] for c in chunks})
-    # B32 (matriz de riesgos): no reindexar horarios de observatorios vencidos sin revisión humana.
+    # No reindexar horarios de observatorios vencidos sin revisión humana.
     from revision_corpus import revisar_vigencia_corpus
     vigencia, aviso = revisar_vigencia_corpus(args.corpus, args.patron)
     if aviso:
@@ -349,7 +349,7 @@ if __name__ == "__main__":
     recargado = conectar(embeddings, coleccion=args.coleccion)
     print("Chunks al reconectar:", recargado._collection.count())
 
-    # Recuperación de prueba (adelanto del B26, idea del código de la profesora): 1 llamada de embedding.
+    # Recuperación de prueba: 1 llamada de embedding.
     consulta = "¿Qué pasa si nadie aprueba mi reserva a tiempo?"
     try:
         for doc in con_reintentos(lambda: recargado.similarity_search(consulta, k=2)):

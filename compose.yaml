@@ -1,4 +1,4 @@
-# Bloque 38: la solución completa, la API y la interfaz mínima, con un comando.
+# La solución completa (API, interfaz mínima y front web en React) con un comando.
 #   docker compose up -d --build      # API en http://127.0.0.1:8000/docs, interfaz en http://127.0.0.1:8080, front en http://127.0.0.1:3000
 #   docker compose down
 # Las variables salen del archivo .env de la raíz (copia de .env.example, fuera de git y de la imagen).
