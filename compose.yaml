@@ -15,7 +15,7 @@ services:
     volumes:
       # El índice de Chroma vive fuera de la imagen: contiene el texto del corpus turístico.
       - ./vectorstore:/app/vectorstore
-      # Los logs (con trace_id, sin el texto de las preguntas) van a un volumen con nombre: Docker
+      # Los registros (logs_rag.jsonl sin texto y consultas.jsonl con la pregunta) van a un volumen con nombre: Docker
       # lo crea con el dueño de /app/registros de la imagen (el usuario app), así que se puede
       # escribir en cualquier sistema. Una carpeta del equipo quedaría de root en Linux.
       - registros:/app/registros

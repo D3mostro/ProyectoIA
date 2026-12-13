@@ -37,7 +37,7 @@ class Respuesta(BaseModel):
         description="ok: cita fuentes. reconoce_limite: dice que el contexto no alcanza. sin_cita: no "
                     "cita ni lo reconoce (revisar). bloqueada: la pregunta traía instrucciones. "
                     "sin_contexto: no se recuperó nada confiable.")
-    trace_id: str = Field(description="Identificador de la consulta en logs_rag.jsonl.")
+    trace_id: str = Field(description="Identificador de la consulta en logs_rag.jsonl y consultas.jsonl.")
     prompt_huella: str | None = Field(description="Versión de prompt usada (huella del registro); "
                                                   "vacía si no se llamó al generador.")
     segundos: float = Field(description="Tiempo total de la consulta en el servidor, en segundos.")

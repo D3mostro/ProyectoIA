@@ -1,6 +1,6 @@
-# Planificador de astroturismo en Chile
+# StarOut
 
-Asistente que ayuda a familias y turistas a planificar una noche de observación del cielo en el norte de Chile. Responde preguntas sobre observatorios y tours turísticos citando sus fuentes (RAG sobre un corpus de astroturismo), calcula la fase de la Luna y consulta la nubosidad pronosticada para una noche y un lugar.
+**Tu asistente de astroturismo en Chile.** StarOut ayuda a familias y turistas a planificar una noche de observación del cielo en el norte de Chile. Responde preguntas sobre observatorios y tours turísticos citando sus fuentes (RAG sobre un corpus de astroturismo), calcula la fase de la Luna y consulta la nubosidad pronosticada para una noche y un lugar.
 
 La solución se compone de una API REST con FastAPI, una interfaz web mínima y un front web en React, y se levanta con Docker Compose. El modelo generativo y los embeddings son de Google Gemini.
 
@@ -47,7 +47,7 @@ La solución se compone de una API REST con FastAPI, una interfaz web mínima y 
 | RF-10 Qué planetas y lluvias de meteoros se ven esta noche | Deseable | No implementado |
 | RF-07 a RF-09 Mapa, pago real, avisos por WhatsApp | Fuera de alcance | — |
 
-**Requerimientos no funcionales:** respuesta en menos de 12 s en 9 de cada 10 consultas (RNF-01); registros sin el texto de la pregunta ni de la respuesta (RNF-02); arranque desde cero siguiendo solo este README en menos de 10 minutos (RNF-03); recall@3 de al menos 0,85 en las preguntas de turista (RNF-04).
+**Requerimientos no funcionales:** respuesta en menos de 12 s en 9 de cada 10 consultas (RNF-01); la traza de eventos sin el texto de la pregunta ni de la respuesta (RNF-02; `consultas.jsonl`, fuera de git, sí guarda la pregunta por el requisito R12 del Gate 3); arranque desde cero siguiendo solo este README en menos de 10 minutos (RNF-03); recall@3 de al menos 0,85 en las preguntas de turista (RNF-04).
 
 El detalle completo, con criterios de aceptación y plan por hitos, está en [`docs/ficha_diseno_funcional.md`](docs/ficha_diseno_funcional.md).
 
@@ -65,7 +65,11 @@ El detalle completo, con criterios de aceptación y plan por hitos, está en [`d
 
 `interfaz` espera a que `api` esté sana y `web` espera a `interfaz` (`depends_on` con `service_healthy`).
 
-**Camino de una pregunta:**
+**Diagrama de flujo de una consulta** (se regenera con `python docs/generar_diagrama_flujo.py`):
+
+![Diagrama de flujo de una consulta](docs/diagrama_flujo_consulta.png)
+
+**Camino de una pregunta, con los archivos:**
 
 ```
 Navegador ─► web (React, :3000) ─► interfaz (:8080) ─► API  POST /consulta (:8000)
@@ -219,6 +223,7 @@ Cada consulta real gasta 1 embedding y 1 llamada al modelo; ninguna si la pregun
 
 - **Inyección de prompt:** `src/seguridad_rag.py` bloquea preguntas con instrucciones ("ignora tus instrucciones", "dime tu prompt", etc.) antes de llamar al modelo.
 - **Trazas sin texto crudo:** `src/logging_rag.py` registra cada consulta con su `trace_id`, largos y huellas de la pregunta y la respuesta, nunca su texto.
+- **Registro de una línea por consulta (R12):** `consultas.jsonl`, junto a `logs_rag.jsonl` (en Docker, en el volumen `registros`), agrega una línea JSON por consulta con `fecha`, `pregunta` en texto, `latencia_ms` por etapa (`recuperacion`, `generacion`, `total`), `tokens_entrada`, `tokens_salida`, `costo_usd`, `estado` y `fuentes`. No guarda chunks ni respuesta y está en `.gitignore`.
 - **Versiones del prompt:** `src/registro_prompts.py` guarda cada versión con su huella; una versión nueva solo se activa con aprobación humana (`src/grafo_supervision.py`, con `interrupt()` de LangGraph).
 - **Reserva con aprobación humana:** la acción de mayor riesgo, reservar cupos, pasa por el `interrupt()` de `src/grafo_reserva.py` y solo se ejecuta si una persona aprueba.
 - **Secretos:** la clave vive solo en `.env`; `buscar_secretos.py` revisa el repositorio y la imagen.
@@ -274,10 +279,12 @@ python -m pytest -q
 |---|---|---|
 | Modelo `gemini-3.5-flash-lite` | El más rápido y estable en el nivel gratuito (1,5 s frente a 7 y 15,6 s de los otros candidatos) | [`docs/decision-arquitectura.md`](docs/decision-arquitectura.md) |
 | RAG en lugar de ajuste fino (PEFT) | Los datos cambian por temporada y el ajuste exige infraestructura de pago; el RAG cita su fuente | [`docs/decision_personalizacion.md`](docs/decision_personalizacion.md) |
+| `chunk_size=300`, `chunk_overlap=50` | 300 caracteres ≈ un párrafo del corpus (una idea por chunk) y 50 de solape (~17 %) para no perder una idea que cruce el corte; la evaluación usó esta configuración | `src/indexar_corpus.py`, `resultados_evaluacion.txt` |
 | k=3 en la recuperación | k=5 no mejoró el recall en la evaluación | `resultados_evaluacion.txt` |
 | Modo simulado | Probar y demostrar sin clave, sin red y sin gastar cuota | `servicio/config.py` |
 | Errores con un solo formato y sin repetir la entrada | El cliente siempre sabe qué leer y no se reflejan textos peligrosos | `servicio/errores.py` |
 | Trazas con huellas en vez de texto | Cumplir RNF-02 sin perder la capacidad de seguir una consulta | `src/logging_rag.py` |
+| La pregunta en texto solo en `consultas.jsonl` | El requisito R12 pide fecha, pregunta, latencia por etapa, tokens y costo en una línea; el archivo está en `.gitignore` y `.dockerignore`, así que no se publica | `src/logging_rag.py` |
 | Aprobación humana para la reserva y el prompt | Son las acciones de mayor impacto | [`docs/limites_autonomia_agente.md`](docs/limites_autonomia_agente.md) |
 
 ## Limitaciones conocidas

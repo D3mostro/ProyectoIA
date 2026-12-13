@@ -1,4 +1,4 @@
-# Decisión de personalización: asistente de astroturismo en Chile
+# Decisión de personalización: StarOut, asistente de astroturismo en Chile
 
 Fecha: lunes 23 de noviembre de 2026
 Método: las cinco preguntas de decisión de personalización, corrido con [`archivo/src/decision.py`](../archivo/src/decision.py) antes de redactar este documento. Umbrales: los de la tabla de referencia del método, salvo una desviación justificada en la pregunta 1.

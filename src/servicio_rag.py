@@ -145,7 +145,7 @@ def main(argv=None, archivo_logs=ARCHIVO_LOGS):
         print(f"\n[{r['trace_id']}] estado: {r['estado']} | prompt: {r.get('prompt_huella', '-')}")
         print(r["texto"])
     if archivo_logs is not None:
-        print(f"\nTrazas (sin texto de la pregunta ni de la respuesta) en {os.path.basename(archivo_logs)}.")
+        print(f"\nTrazas (sin texto) en {os.path.basename(archivo_logs)}; una línea por consulta (con la pregunta) en consultas.jsonl.")
     if codigo == 0:
         print("Proceso terminado sin errores.")
     return codigo

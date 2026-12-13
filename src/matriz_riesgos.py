@@ -97,7 +97,9 @@ mis_riesgos = [
      "mitigacion": "logging_rag.py registra solo largo y huella, nunca el texto; "
                    "desde el 27-11, registro_rag.guardar_registro guarda en texto solo las "
                    "preguntas fijas de evaluación y el agente guarda largo y huella del mensaje "
-                   "y de la respuesta; preflight.py falla si un .jsonl versionado tiene correo, "
+                   "y de la respuesta; consultas.jsonl (requisito R12 del Gate 3) sí guarda la "
+                   "pregunta en texto, pero está en .gitignore y .dockerignore, así que no se "
+                   "sube; preflight.py falla si un .jsonl versionado tiene correo, "
                    "RUT o celular (revision_corpus.py)",
      "supervision": "German corre preflight.py antes de cada push (él hace siempre el push a "
                     "mano) y limpia la línea que marque",
@@ -105,6 +107,7 @@ mis_riesgos = [
                   "test_logs_no_guardan_texto_de_pregunta_ni_respuesta; "
                   "test_3b_registros_versionados_sin_texto_libre; "
                   "test_pregunta_libre_no_se_guarda_en_texto; "
+                  "test_consultas_jsonl_no_se_versiona; "
                   "test_3c_jsonl_versionados_solo_traen_texto_de_preguntas_fijas",
      "estado": "Integrado en el código. Las líneas viejas de trazas_agente.jsonl siguen "
                "con texto, pero son las 4 conversaciones de demo del agente (lo verifica un test). "

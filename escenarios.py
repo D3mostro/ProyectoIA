@@ -1,4 +1,4 @@
-"""Escenarios de extremo a extremo del planificador de astroturismo.
+"""Escenarios de extremo a extremo de StarOut.
 
 Cada escenario es una pregunta (o una noche) y lo que se espera, escrito ANTES de ejecutar. Se
 ejecutan con `python ejecutar_escenarios.py` contra la composición en modo simulado

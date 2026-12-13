@@ -1,4 +1,4 @@
-"""Interfaz mínima del planificador de astroturismo (segundo servicio de la composición).
+"""Interfaz mínima de StarOut (segundo servicio de la composición).
 
 No es RF-07 (la interfaz con mapa, fuera de alcance): es una página de prueba para que una
 familia o un revisor use la API sin curl. Recibe la pregunta o la noche, llama a la API por la
@@ -22,15 +22,16 @@ from fastapi.responses import HTMLResponse, JSONResponse
 
 API_URL = os.environ.get("API_URL", "http://api:8000")
 ESPERA = 60
-app = FastAPI(title="Interfaz del planificador de astroturismo", version="0.1.0")
+app = FastAPI(title="Interfaz de StarOut", version="0.1.0")
 
 PAGINA = """<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Planificador de astroturismo</title>
+<title>StarOut</title>
 <style>body{font-family:sans-serif;max-width:46rem;margin:2rem auto;padding:0 1rem}
 input,select,button{font-size:1rem;margin:.2rem 0}pre{background:#f4f4f4;padding:1rem;white-space:pre-wrap}</style>
-<h1>Planificador de astroturismo</h1>
+<h1>StarOut</h1>
+<p>Tu asistente de astroturismo en Chile</p>
 <h2>Pregunta</h2>
 <input id="q" size="50" placeholder="¿Qué observatorio de Vicuña acepta mascotas?">
 <button onclick="preguntar()">Preguntar</button>

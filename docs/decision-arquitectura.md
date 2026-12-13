@@ -1,7 +1,7 @@
 # Decisión de arquitectura: elección de modelo
 
 Fecha de la comparación: martes 20 de octubre de 2026
-Nombre de la miniaplicación: Planificador de astroturismo en Chile
+Nombre de la miniaplicación: StarOut (Tu asistente de astroturismo en Chile; nombre provisional al 20-10: Planificador de astroturismo en Chile)
 
 ## Modelo elegido
 

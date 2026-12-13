@@ -1,4 +1,4 @@
-"""Servicio HTTP del planificador de astroturismo (FastAPI).
+"""Servicio HTTP de StarOut (FastAPI).
 
 Tres capas: `esquemas.py` (contrato), `logica.py` (funcionalidad, sin HTTP)
 y `main.py` (endpoints). Se arranca desde la raíz del repo:

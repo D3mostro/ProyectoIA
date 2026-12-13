@@ -64,8 +64,8 @@ export default function App() {
       <GravityStars className="!fixed inset-0" count={220} />
       <main className="relative z-10 mx-auto max-w-2xl space-y-6 px-4 py-10">
         <header className="text-center">
-          <h1 className="text-4xl font-semibold tracking-tight">Planificador de astroturismo</h1>
-          <p className="mt-2 text-slate-400">Observatorios y cielo nocturno del norte de Chile</p>
+          <h1 className="text-4xl font-semibold tracking-tight">StarOut</h1>
+          <p className="mt-2 text-slate-400">Tu asistente de astroturismo en Chile</p>
         </header>
 
         <section className={TARJETA}>

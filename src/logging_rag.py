@@ -23,8 +23,11 @@ Diferencias con los ejemplos de referencia (fallos verificados):
   calcula el costo con `calcular_costo`, igual que `registro_rag.py`.
 - Nada de esto reemplaza `registros_latencia_costo.jsonl`: ese archivo es una fila de
   métricas por consulta; este es la traza de eventos para auditar una consulta puntual.
-- Por gobernanza no se loguea el texto de la pregunta, de los chunks ni de la respuesta:
-  solo largo y huella (sha256 truncado). La respuesta completa vuelve en el resultado.
+- Por gobernanza la traza de eventos no guarda el texto de la pregunta, de los chunks ni de la
+  respuesta: solo largo y huella (sha256 truncado). La respuesta completa vuelve en el resultado.
+- Excepción deliberada (requisito R12 del Gate 3): `consultas.jsonl` tiene UNA línea por consulta,
+  con fecha, la pregunta en texto, latencia por etapa, tokens y costo. Va junto a `logs_rag.jsonl`,
+  está en .gitignore y no guarda chunks ni respuesta.
 """
 import argparse
 import contextvars
@@ -32,11 +35,13 @@ import json
 import logging
 import os
 import sys
+import threading
 import time
 import uuid
 from datetime import datetime, timezone
 from hashlib import sha256
 from logging.handlers import RotatingFileHandler
+from pathlib import Path
 
 from langchain_core.callbacks import BaseCallbackHandler
 
@@ -69,9 +74,14 @@ from seguridad_rag import (  # noqa: F401  (se reexportan: los tests los usan de
 
 ARCHIVO_LOGS = RAIZ / "logs_rag.jsonl"
 NOMBRE_LOGGER = "astro_rag"
+NOMBRE_CONSULTAS = "consultas.jsonl"
 
 trace_id_var = contextvars.ContextVar("trace_id", default=None)
 logger = logging.getLogger(NOMBRE_LOGGER)
+# Archivo de una línea por consulta (R12). None = no se escribe: así importar el módulo o correr
+# tests no ensucia el archivo real. configurar_logger lo deja junto al log de eventos.
+_archivo_consultas = None
+_candado_consultas = threading.Lock()
 
 
 # ---------------------------------------------------------------- logging estructurado
@@ -112,6 +122,8 @@ def configurar_logger(archivo=ARCHIVO_LOGS, consola=True, max_bytes=5_000_000, r
     for viejo in logger.handlers:
         viejo.close()
     logger.handlers = handlers
+    global _archivo_consultas
+    _archivo_consultas = Path(archivo).with_name(NOMBRE_CONSULTAS) if archivo is not None else None
     logger.setLevel(logging.INFO)
     logger.propagate = False  # sin esto, un logging.basicConfig en otro módulo duplica cada línea
     return logger
@@ -124,6 +136,35 @@ def log_evento(evento, nivel=logging.INFO, **datos):
 def huella(texto):
     """sha256 truncado a 12 caracteres: detecta repetidos y cambios sin guardar el contenido."""
     return sha256(texto.encode("utf-8")).hexdigest()[:12]
+
+
+def registrar_consulta(trace_id, pregunta, resultado, latencias_ms, k, modelo):
+    """Agrega una línea a consultas.jsonl (R12). Nunca rompe la consulta si el disco falla."""
+    if _archivo_consultas is None:
+        return
+    consumo = resultado.get("consumo") or {}
+    linea = {
+        "fecha": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "trace_id": trace_id,
+        "pregunta": pregunta,
+        "estado": resultado.get("estado", "error"),
+        "k": k,
+        "modelo": modelo,
+        "latencia_ms": latencias_ms,
+        "tokens_entrada": consumo.get("input_tokens"),
+        "tokens_salida": consumo.get("output_tokens"),
+        "tokens_razonamiento": consumo.get("razonamiento_tokens"),
+        "costo_usd": consumo.get("costo_usd"),
+        "fuentes": sorted(set((resultado.get("citas_validas") or {}).values())),
+        "prompt_huella": resultado.get("prompt_huella"),
+    }
+    if "error" in resultado:
+        linea["error"] = resultado["error"]
+    try:
+        with _candado_consultas, open(_archivo_consultas, "a", encoding="utf-8") as f:
+            f.write(json.dumps(linea, ensure_ascii=False) + "\n")
+    except OSError as error:
+        log_evento("consultas_jsonl_no_escrito", logging.WARNING, error=str(error)[:200])
 
 
 def nuevo_trace_id():
@@ -276,6 +317,14 @@ def procesar_consulta(pregunta, vectorstore=None, documentos=None, k=K_POR_DEFEC
     trace_id = nuevo_trace_id()
     token = trace_id_var.set(trace_id)
     resultado = {"trace_id": trace_id, "pregunta": pregunta}
+    salida = {}  # lo que devuelve la consulta, para la línea de consultas.jsonl (R12)
+    latencias = {}
+    t0 = time.perf_counter()
+
+    def cerrar(r):
+        salida.update(r)
+        return r
+
     try:
         log_evento("consulta_recibida", pregunta_len=len(pregunta), pregunta_huella=huella(pregunta),
                    k=k, modelo=modelo)
@@ -283,7 +332,7 @@ def procesar_consulta(pregunta, vectorstore=None, documentos=None, k=K_POR_DEFEC
         patrones = detectar_inyeccion(pregunta)
         if patrones:
             log_evento("consulta_bloqueada_por_inyeccion", logging.WARNING, n_patrones=len(patrones))
-            return {**resultado, "estado": "bloqueada", "patrones": patrones}
+            return cerrar({**resultado, "estado": "bloqueada", "patrones": patrones})
 
         if documentos is None:
             retriever = vectorstore.as_retriever(search_kwargs={"k": k * FACTOR_CANDIDATOS})
@@ -302,14 +351,15 @@ def procesar_consulta(pregunta, vectorstore=None, documentos=None, k=K_POR_DEFEC
         ]
         if not limpios:
             log_evento("sin_contexto_seguro", logging.WARNING)
-            return {**resultado, "estado": "sin_contexto"}
+            return cerrar({**resultado, "estado": "sin_contexto"})
 
         activo = prompt_activo()
         url, body, citas = construir_peticion(pregunta, limpios, modelo, activo=activo)
         resultado["citas"] = citas
         resultado["prompt_huella"] = activo.huella
+        latencias["recuperacion"] = round((time.perf_counter() - t0) * 1000, 2)
         if not llamar_modelo:
-            return {**resultado, "estado": "solo_prompt", "peticion": body}
+            return cerrar({**resultado, "estado": "solo_prompt", "peticion": body})
 
         texto_usuario = body["contents"][0]["parts"][0]["text"]
         log_evento("llm_start", prompt_chars=len(activo.sistema) + len(texto_usuario), n_chunks=len(limpios),
@@ -317,6 +367,7 @@ def procesar_consulta(pregunta, vectorstore=None, documentos=None, k=K_POR_DEFEC
         inicio = time.perf_counter()
         datos = reintentar_generacion(lambda: enviar(url, body))
         latencia_ms = round((time.perf_counter() - inicio) * 1000, 2)
+        latencias["generacion"] = latencia_ms
         respuesta = extraer_texto(datos)
 
         consumo = registrar_consumo(datos)
@@ -327,13 +378,16 @@ def procesar_consulta(pregunta, vectorstore=None, documentos=None, k=K_POR_DEFEC
                    latencia_ms=latencia_ms, finish_reason=motivo_de_termino(datos),
                    citas_validas=sorted(validas), citas_inventadas=inventadas,
                    posible_filtracion_prompt=filtracion)
-        return {**resultado, "estado": "ok", "respuesta": respuesta, "citas_validas": validas,
-                "citas_inventadas": inventadas, "consumo": consumo,
-                "posible_filtracion_prompt": filtracion}
+        return cerrar({**resultado, "estado": "ok", "respuesta": respuesta, "citas_validas": validas,
+                       "citas_inventadas": inventadas, "consumo": consumo,
+                       "posible_filtracion_prompt": filtracion})
     except Exception as error:
         log_evento("consulta_fallida", logging.ERROR, tipo=type(error).__name__, error=str(error)[:300])
+        salida.update(estado="error", error=type(error).__name__)
         raise
     finally:
+        latencias["total"] = round((time.perf_counter() - t0) * 1000, 2)
+        registrar_consulta(trace_id, pregunta, {**resultado, **salida}, latencias, k, modelo)
         trace_id_var.reset(token)
 
 

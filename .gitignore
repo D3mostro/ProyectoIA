@@ -35,6 +35,7 @@ chroma_db/
 
 # Log de eventos del RAG 
 logs_rag.jsonl
+consultas.jsonl
 
 # Salidas locales que no se suben (27-11): descartes de la limpieza (texto del corpus) y experimento k=5
 descartes.txt

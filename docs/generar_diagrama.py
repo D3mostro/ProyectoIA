@@ -1,4 +1,4 @@
-"""Dibuja docs/diagrama_arquitectura.png: la arquitectura actual del planificador de astroturismo.
+"""Dibuja docs/diagrama_arquitectura.png: la arquitectura actual de StarOut.
 
 Uso, desde la raíz del repositorio:  python docs/generar_diagrama.py [ruta_salida]
 """
@@ -40,7 +40,7 @@ def dibujar(salida):
     ax.set_ylim(0, 66)
     ax.axis("off")
 
-    ax.text(50, 64, "Planificador de astroturismo: arquitectura de la solución", ha="center",
+    ax.text(50, 64, "StarOut: arquitectura de la solución", ha="center",
             va="center", fontsize=22, fontweight="bold")
 
     # Contenedores

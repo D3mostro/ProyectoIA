@@ -33,9 +33,9 @@ Lugar = Annotated[str, Query(min_length=2, max_length=60, description="Localidad
                              examples=["Vicuña"])]
 
 app = FastAPI(
-    title="Planificador de astroturismo",
+    title="StarOut",
     version="0.2.0",
-    description="Responde preguntas de familias y turistas sobre observatorios del norte de Chile "
+    description="Tu asistente de astroturismo en Chile. Responde preguntas de familias y turistas sobre observatorios del norte de Chile "
                 "citando sus fuentes, y entrega la Luna y la nubosidad de una noche.",
 )
 registrar(app)

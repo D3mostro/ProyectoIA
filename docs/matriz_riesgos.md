@@ -1,4 +1,4 @@
-# Matriz de riesgos del asistente de astroturismo
+# Matriz de riesgos de StarOut
 
 Generado por `python src/matriz_riesgos.py --exportar`; no editar a mano.
 
@@ -28,9 +28,9 @@ Probabilidad (P) e impacto (I) de 1 a 5, como **riesgo residual**: con los contr
 ## R2 (ALTO, 9). Texto libre del usuario (pregunta y respuesta) en trazas_agente.jsonl y registros_latencia_costo.jsonl, que están versionados y se suben a GitHub
 
 - **Justificación:** Esos .jsonl guardan la pregunta y la respuesta completas y son evidencia de las mediciones del proyecto, así que se suben al repo.
-- **Mitigación:** logging_rag.py registra solo largo y huella, nunca el texto; desde el 27-11, registro_rag.guardar_registro guarda en texto solo las preguntas fijas de evaluación y el agente guarda largo y huella del mensaje y de la respuesta; preflight.py falla si un .jsonl versionado tiene correo, RUT o celular (revision_corpus.py)
+- **Mitigación:** logging_rag.py registra solo largo y huella, nunca el texto; desde el 27-11, registro_rag.guardar_registro guarda en texto solo las preguntas fijas de evaluación y el agente guarda largo y huella del mensaje y de la respuesta; consultas.jsonl (requisito R12 del Gate 3) sí guarda la pregunta en texto, pero está en .gitignore y .dockerignore, así que no se sube; preflight.py falla si un .jsonl versionado tiene correo, RUT o celular (revision_corpus.py)
 - **Punto de supervisión:** German corre preflight.py antes de cada push (él hace siempre el push a mano) y limpia la línea que marque
-- **Evidencia:** test_detecta_pii; test_no_marca_datos_normales; test_jsonl_reales_del_repo_sin_pii; test_logs_no_guardan_texto_de_pregunta_ni_respuesta; test_3b_registros_versionados_sin_texto_libre; test_pregunta_libre_no_se_guarda_en_texto; test_3c_jsonl_versionados_solo_traen_texto_de_preguntas_fijas
+- **Evidencia:** test_detecta_pii; test_no_marca_datos_normales; test_jsonl_reales_del_repo_sin_pii; test_logs_no_guardan_texto_de_pregunta_ni_respuesta; test_3b_registros_versionados_sin_texto_libre; test_pregunta_libre_no_se_guarda_en_texto; test_consultas_jsonl_no_se_versiona; test_3c_jsonl_versionados_solo_traen_texto_de_preguntas_fijas
 - **Estado:** Integrado en el código. Las líneas viejas de trazas_agente.jsonl siguen con texto, pero son las 4 conversaciones de demo del agente (lo verifica un test). Las respuestas a preguntas de evaluación pueden citar contactos del corpus.
 - **Nota:** Los .jsonl no se sacan del repo: son evidencia de las mediciones del proyecto. El chequeo no detecta nombres propios: por eso sigue en probabilidad 3
 
