@@ -5,10 +5,10 @@
 
 | Campo | Valor |
 |---|---|
-| Fecha (UTC) | 2026-12-13 22:50:02 |
-| Commit del código | afbc051 (sin cambios) |
+| Fecha (UTC) | 2026-12-18 00:20:36 |
+| Commit del código | 4869cb8 (sin cambios) |
 | Python | 3.14.8 |
-| Imágenes | astroturismo/api:0.1 (healthy), sha256:9f002e7fb3e78bd405804bf29f0e363810accfa40b2e8e453f5d7f4aaf8c37a9 (healthy), sha256:b02de4dfeb8ae7b370ca8aa16ed9a5037f83006432b518ef191aa08277ee241d (healthy) |
+| Imágenes | astroturismo/api:0.1 (healthy), astroturismo/interfaz:0.1 (healthy), astroturismo/web:0.1 (healthy) |
 
 ## Componentes
 
@@ -25,7 +25,7 @@
 ## Resultados
 
 - Escenarios: 16 de 16 cumplidos (por la interfaz).
-- Pruebas automáticas: 609 pasan, 0 fallan.
+- Pruebas automáticas: 619 pasan, 0 fallan.
 - Ajustes: 4 iteraciones, 4 conservadas (ver docs/bitacora_ajustes.md).
 
 | Escenario | Categoría | Resultado |
