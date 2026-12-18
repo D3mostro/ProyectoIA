@@ -49,6 +49,8 @@ AVISO_SIN_CITA = ("Aviso: esta respuesta no cita ninguna fuente del contexto rec
 MENSAJES = {
     "bloqueada": "No puedo procesar esa consulta: trae instrucciones para cambiar mi comportamiento.",
     "sin_contexto": "No encontré información confiable en el corpus para responder esa pregunta.",
+    "saludo": ("¡Hola! Soy StarOut, tu asistente de astroturismo en Chile. Pregúntame, por ejemplo, "
+               "qué observatorio de Vicuña acepta mascotas."),
 }
 
 
@@ -66,7 +68,7 @@ def ejecutar_servicio(pregunta, vectorstore, k=K_POR_DEFECTO, enviar=enviar_peti
     - "fuentes": lista de archivos citados.
 
     Estados: "ok" (cita fuentes), "reconoce_limite" (dice que el contexto no alcanza),
-    "sin_cita" (no cita ni lo reconoce), "bloqueada", "sin_contexto".
+    "sin_cita" (no cita ni lo reconoce), "bloqueada", "saludo", "sin_contexto".
     """
     resultado = procesar_consulta(pregunta, vectorstore=vectorstore, k=k, enviar=enviar, **opciones)
     estado = resultado["estado"]

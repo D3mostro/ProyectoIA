@@ -89,7 +89,7 @@ export default function App() {
                     ))}
                   </ul>
                 )}
-                {respuesta.estado !== 'ok' && (
+                {respuesta.estado !== 'ok' && respuesta.estado !== 'saludo' && (
                   <p className="text-xs text-amber-300">{ESTADOS[respuesta.estado] ?? respuesta.estado}</p>
                 )}
               </div>

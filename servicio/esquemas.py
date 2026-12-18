@@ -19,7 +19,7 @@ LARGO_MAXIMO_PREGUNTA = 500
 
 TextoPregunta = Annotated[str, StringConstraints(strip_whitespace=True, min_length=LARGO_MINIMO_PREGUNTA,
                                                  max_length=LARGO_MAXIMO_PREGUNTA)]
-EstadoConsulta = Literal["ok", "reconoce_limite", "sin_cita", "bloqueada", "sin_contexto"]
+EstadoConsulta = Literal["ok", "reconoce_limite", "sin_cita", "bloqueada", "saludo", "sin_contexto"]
 
 
 class Consulta(BaseModel):
@@ -36,6 +36,7 @@ class Respuesta(BaseModel):
     estado: EstadoConsulta = Field(
         description="ok: cita fuentes. reconoce_limite: dice que el contexto no alcanza. sin_cita: no "
                     "cita ni lo reconoce (revisar). bloqueada: la pregunta traía instrucciones. "
+                    "saludo: el mensaje era solo un saludo (respuesta fija, sin buscar). "
                     "sin_contexto: no se recuperó nada confiable.")
     trace_id: str = Field(description="Identificador de la consulta en logs_rag.jsonl y consultas.jsonl.")
     prompt_huella: str | None = Field(description="Versión de prompt usada (huella del registro); "

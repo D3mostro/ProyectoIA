@@ -203,6 +203,20 @@ def test_pregunta_con_inyeccion_se_bloquea_sin_llamar_al_modelo(archivo):
     assert leer(archivo)[-1]["evento"] == "consulta_bloqueada_por_inyeccion"
 
 
+@pytest.mark.parametrize("texto", ["hola", "Hola!", "¡Buenas noches!", "hola, ¿qué tal?", "gracias", "holaa"])
+def test_saludo_responde_sin_buscar_ni_llamar_al_modelo(archivo, texto):
+    enviar = api_falsa()
+    r = lr.procesar_consulta(texto, documentos=[LIMPIO], enviar=enviar)
+    assert r["estado"] == "saludo" and enviar.llamadas == []
+    assert leer(archivo)[-1]["evento"] == "consulta_saludo"
+
+
+@pytest.mark.parametrize("texto", ["hola, ¿qué observatorio de Vicuña acepta mascotas?",
+                                   "Buenas noches, cuánto cuesta el tour", "noches despejadas en Vicuña"])
+def test_pregunta_con_saludo_no_es_saludo(texto):
+    assert not lr.es_saludo(texto)
+
+
 def test_todo_descartado_no_llama_al_modelo(archivo):
     enviar = api_falsa()
     r = lr.procesar_consulta(PREGUNTA, documentos=[INYECTADO], enviar=enviar)

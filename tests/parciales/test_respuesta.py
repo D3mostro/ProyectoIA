@@ -8,7 +8,7 @@ import pytest
 import servicio_rag
 from servicio_rag import AVISO_SIN_CITA, MENSAJES, con_fuentes, ejecutar_servicio
 
-ESTADOS = {"ok", "reconoce_limite", "sin_cita", "bloqueada", "sin_contexto"}
+ESTADOS = {"ok", "reconoce_limite", "sin_cita", "bloqueada", "saludo", "sin_contexto"}
 
 
 @pytest.fixture

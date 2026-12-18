@@ -4,6 +4,8 @@
 
 La solución se compone de una API REST con FastAPI, una interfaz web mínima y un front web en React, y se levanta con Docker Compose. El modelo generativo y los embeddings son de Google Gemini.
 
+**Video de demostración (2 minutos, sin audio):** [docs/video/demo.mp4](docs/video/demo.mp4). Muestra la solución levantada con Docker, una consulta de punta a punta, un ataque de inyección de prompt bloqueado y el registro de observabilidad. Qué se ve en cada minuto: [docs/video/LEEME.md](docs/video/LEEME.md).
+
 ---
 
 ## Contenido
@@ -191,7 +193,7 @@ Documentación interactiva generada por FastAPI en http://127.0.0.1:8000/docs.
 | `GET /luna?fecha=AAAA-MM-DD` | fecha de la noche | `fecha`, `fase`, `porcentaje_iluminado`, `fuente` | 422, 503 |
 | `GET /nubes?lugar=...&fecha=AAAA-MM-DD` | lugar disponible y fecha dentro de 16 días | `lugar`, `fecha`, `nubosidad` (promedio 21:00 a 23:59), `fuente` | 404, 422, 503 |
 
-**Estados de `/consulta`:** `ok` (cita fuentes), `reconoce_limite` (dice que el contexto no alcanza), `sin_cita` (no cita ni reconoce el límite: revisar), `bloqueada` (la pregunta traía instrucciones), `sin_contexto` (no se recuperó nada confiable).
+**Estados de `/consulta`:** `ok` (cita fuentes), `reconoce_limite` (dice que el contexto no alcanza), `sin_cita` (no cita ni reconoce el límite: revisar), `bloqueada` (la pregunta traía instrucciones), `saludo` (el mensaje era solo un saludo, como "hola": responde con un texto fijo sin buscar ni llamar al modelo), `sin_contexto` (no se recuperó nada confiable).
 
 **Lugares de `/nubes`:** Vicuña, Pisco Elqui, Combarbalá, Ovalle y San Pedro de Atacama. Otro lugar responde 404.
 

@@ -34,6 +34,7 @@ import contextvars
 import json
 import logging
 import os
+import re
 import sys
 import threading
 import time
@@ -294,6 +295,23 @@ def registrar_consumo(respuesta):
     return consumo
 
 
+# ---------------------------------------------------------------- saludos
+
+# Un mensaje hecho solo de saludos o cortesías no es una pregunta. Antes, "hola" iba al RAG y
+# el chunk más parecido era el saludo de la web de un observatorio, que el modelo repetía.
+_SALUDO = re.compile(
+    r"(?:hola+|holi+s?|buen[oa]s?|dias|tardes|noches|hey|hi|hello|saludos|que\s+tal|"
+    r"como\s+(?:estas|esta|va)|gracias|muchas|chao|adios|ok|okay|vale|starout|y\s+tu)"
+)
+
+
+def es_saludo(texto):
+    """True si el texto, sin signos, se compone solo de saludos o cortesías ("hola", "buenas noches")."""
+    palabras = re.sub(r"[^\w\s]", " ", normalizar(texto)).split()
+    return bool(palabras) and bool(re.fullmatch(rf"{_SALUDO.pattern}(?:\s+{_SALUDO.pattern})*",
+                                                " ".join(palabras)))
+
+
 # ---------------------------------------------------------------- consulta completa
 
 def procesar_consulta(pregunta, vectorstore=None, documentos=None, k=K_POR_DEFECTO,
@@ -302,6 +320,7 @@ def procesar_consulta(pregunta, vectorstore=None, documentos=None, k=K_POR_DEFEC
     """Procesa una consulta y deja su traza. Devuelve un dict con "estado":
 
     - "bloqueada": la pregunta trae un patrón de inyección (no se recupera ni se llama al modelo).
+    - "saludo": la pregunta es solo un saludo o cortesía (no se recupera ni se llama al modelo).
     - "sin_contexto": no quedó ningún chunk limpio (no se llama al modelo).
     - "solo_prompt": llamar_modelo=False; trae la petición armada para revisarla.
     - "ok": respuesta del modelo, citas validadas y consumo.
@@ -333,6 +352,10 @@ def procesar_consulta(pregunta, vectorstore=None, documentos=None, k=K_POR_DEFEC
         if patrones:
             log_evento("consulta_bloqueada_por_inyeccion", logging.WARNING, n_patrones=len(patrones))
             return cerrar({**resultado, "estado": "bloqueada", "patrones": patrones})
+
+        if es_saludo(pregunta):  # no se gasta el embedding ni la generación
+            log_evento("consulta_saludo")
+            return cerrar({**resultado, "estado": "saludo"})
 
         if documentos is None:
             retriever = vectorstore.as_retriever(search_kwargs={"k": k * FACTOR_CANDIDATOS})
