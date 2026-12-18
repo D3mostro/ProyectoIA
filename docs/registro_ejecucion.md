@@ -5,8 +5,8 @@
 
 | Campo | Valor |
 |---|---|
-| Fecha (UTC) | 2026-12-18 00:20:36 |
-| Commit del código | 4869cb8 (sin cambios) |
+| Fecha (UTC) | 2026-12-18 01:36:04 |
+| Commit del código | 4fdf672 (sin cambios) |
 | Python | 3.14.8 |
 | Imágenes | astroturismo/api:0.1 (healthy), astroturismo/interfaz:0.1 (healthy), astroturismo/web:0.1 (healthy) |
 
@@ -25,7 +25,7 @@
 ## Resultados
 
 - Escenarios: 16 de 16 cumplidos (por la interfaz).
-- Pruebas automáticas: 619 pasan, 0 fallan.
+- Pruebas automáticas: 623 pasan, 0 fallan.
 - Ajustes: 4 iteraciones, 4 conservadas (ver docs/bitacora_ajustes.md).
 
 | Escenario | Categoría | Resultado |
