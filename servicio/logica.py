@@ -62,7 +62,7 @@ def _obtener_motor(archivo_logs=None):
     with _candado:  # FastAPI atiende en varios hilos: sin candado, dos primeras consultas lo arman dos veces
         if not _motor:
             from logging_rag import ARCHIVO_LOGS, configurar_logger
-            from servicio_rag import preparar_real, preparar_simulado
+            from servicio_rag import crear_modelo_chat, preparar_real, preparar_simulado
 
             # SERVICIO_LOGS: en el contenedor el código es de solo lectura para el usuario
             # "app", así que el log va a una carpeta propia (/app/registros) que sí puede escribir.
@@ -72,7 +72,9 @@ def _obtener_motor(archivo_logs=None):
                 vectorstore, nombre, enviar = preparar_simulado() if simulado() else preparar_real()
             except SystemExit as error:  # preparar_real avisa así si falta la clave o el índice
                 raise ServicioNoDisponible(str(error)) from None
-            _motor.update(vectorstore=vectorstore, nombre=nombre, enviar=enviar)
+            # Modo real: genera con la cadena ChatPromptTemplate | ChatGoogleGenerativeAI.
+            _motor.update(vectorstore=vectorstore, nombre=nombre, enviar=enviar,
+                          modelo_chat=None if simulado() else crear_modelo_chat())
     return _motor["vectorstore"], _motor["nombre"], _motor["enviar"]
 
 
@@ -100,7 +102,7 @@ def consultar(pregunta):
     vectorstore, _, enviar = _obtener_motor()
     inicio = time.perf_counter()
     try:
-        r = ejecutar_servicio(pregunta, vectorstore, enviar=enviar)
+        r = ejecutar_servicio(pregunta, vectorstore, enviar=enviar, modelo_chat=_motor.get("modelo_chat"))
     except Exception as error:
         # "HTTP 429" es el texto de enviar_peticion; un "429" suelto podría ser cualquier número.
         if isinstance(error, CuotaAgotada) or "HTTP 429" in str(error) or "RESOURCE_EXHAUSTED" in str(error):

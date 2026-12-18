@@ -45,6 +45,7 @@ from logging.handlers import RotatingFileHandler
 from pathlib import Path
 
 from langchain_core.callbacks import BaseCallbackHandler
+from langchain_core.prompts import ChatPromptTemplate
 
 from cliente import PRECIO_ENTRADA, PRECIO_SALIDA, con_reintento
 from consumir_gemini import (
@@ -266,6 +267,25 @@ def construir_peticion(pregunta, chunks_limpios, modelo=MODELO, activo=None):
     return url, body, citas
 
 
+def plantilla_chat(activo=None):
+    """Capas 1 y 2 con LangChain, como en clase: ("system", reglas) y ("human", <contexto> + pregunta).
+
+    Mismo texto que construir_peticion (la versión de prompt aprobada), armado con ChatPromptTemplate
+    para la cadena `plantilla | modelo` de /consulta."""
+    activo = activo or prompt_activo()
+    mensajes = [("system", activo.sistema)] if activo.sistema else []
+    return ChatPromptTemplate.from_messages(mensajes + [("human", activo.plantilla)])
+
+
+def texto_de_mensaje(mensaje):
+    """Texto de un AIMessage: Gemini puede entregar el contenido como lista de bloques, no como str."""
+    contenido = mensaje.content
+    if isinstance(contenido, str):
+        return contenido
+    return "".join(b.get("text", "") if isinstance(b, dict) else str(b) for b in contenido
+                   if not (isinstance(b, dict) and b.get("type") == "thinking"))
+
+
 # ---------------------------------------------------------------- consumo
 
 def registrar_consumo(respuesta):
@@ -284,12 +304,15 @@ def registrar_consumo(respuesta):
         }
     else:
         uso = getattr(respuesta, "usage_metadata", None) or {}
+        entrada, salida = uso.get("input_tokens"), uso.get("output_tokens")
+        # En LangChain, output_tokens ya incluye el razonamiento: se cobra todo a precio de salida.
+        costo = entrada * PRECIO_ENTRADA + salida * PRECIO_SALIDA if entrada is not None and salida is not None else None
         consumo = {
-            "input_tokens": uso.get("input_tokens"),
-            "output_tokens": uso.get("output_tokens"),
+            "input_tokens": entrada,
+            "output_tokens": salida,
             "razonamiento_tokens": (uso.get("output_token_details") or {}).get("reasoning"),
             "total_tokens": uso.get("total_tokens"),
-            "costo_usd": None,
+            "costo_usd": round(costo, 8) if costo is not None else None,
         }
     log_evento("consumo_llm", **consumo)
     return consumo
@@ -316,7 +339,7 @@ def es_saludo(texto):
 
 def procesar_consulta(pregunta, vectorstore=None, documentos=None, k=K_POR_DEFECTO,
                       llamar_modelo=True, enviar=enviar_peticion, modelo=MODELO,
-                      reintentar_embed=con_reintentos, reintentar_generacion=con_reintento):
+                      reintentar_embed=con_reintentos, reintentar_generacion=con_reintento, modelo_chat=None):
     """Procesa una consulta y deja su traza. Devuelve un dict con "estado":
 
     - "bloqueada": la pregunta trae un patrón de inyección (no se recupera ni se llama al modelo).
@@ -325,6 +348,8 @@ def procesar_consulta(pregunta, vectorstore=None, documentos=None, k=K_POR_DEFEC
     - "solo_prompt": llamar_modelo=False; trae la petición armada para revisarla.
     - "ok": respuesta del modelo, citas validadas y consumo.
 
+    `modelo_chat` (un ChatGoogleGenerativeAI, lo que usa la API en modo real) genera con la cadena
+    `plantilla_chat(activo) | modelo_chat`; sin él se usa `enviar` (REST), como el modo simulado.
     `documentos` permite probar con Documents armados a mano en vez de recuperar de Chroma.
     Gasto real con vectorstore y llamar_modelo=True: 1 embedding + 1 llamada al modelo.
     """
@@ -388,17 +413,26 @@ def procesar_consulta(pregunta, vectorstore=None, documentos=None, k=K_POR_DEFEC
         log_evento("llm_start", prompt_chars=len(activo.sistema) + len(texto_usuario), n_chunks=len(limpios),
                    prompt_huella=activo.huella)
         inicio = time.perf_counter()
-        datos = reintentar_generacion(lambda: enviar(url, body))
+        if modelo_chat is not None:
+            # Cadena LCEL de clase: ChatPromptTemplate (system + human) | modelo de chat.
+            contexto, _ = formatear_contexto(limpios)
+            cadena = plantilla_chat(activo) | modelo_chat
+            datos = reintentar_generacion(lambda: cadena.invoke({"contexto": contexto, "pregunta": pregunta}))
+            respuesta = texto_de_mensaje(datos)
+            motivo = (datos.response_metadata or {}).get("finish_reason")
+        else:  # REST directo: modo simulado, pruebas y scripts de evaluación
+            datos = reintentar_generacion(lambda: enviar(url, body))
+            respuesta = extraer_texto(datos)
+            motivo = motivo_de_termino(datos)
         latencia_ms = round((time.perf_counter() - inicio) * 1000, 2)
         latencias["generacion"] = latencia_ms
-        respuesta = extraer_texto(datos)
 
         consumo = registrar_consumo(datos)
         validas, inventadas = validar_citas(respuesta, citas)
         filtracion = _MARCA_PROMPT in normalizar(respuesta)
         log_evento("respuesta_generada", logging.WARNING if (inventadas or filtracion) else logging.INFO,
                    chars_respuesta=len(respuesta), respuesta_huella=huella(respuesta),
-                   latencia_ms=latencia_ms, finish_reason=motivo_de_termino(datos),
+                   latencia_ms=latencia_ms, finish_reason=motivo,
                    citas_validas=sorted(validas), citas_inventadas=inventadas,
                    posible_filtracion_prompt=filtracion)
         return cerrar({**resultado, "estado": "ok", "respuesta": respuesta, "citas_validas": validas,

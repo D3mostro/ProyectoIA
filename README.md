@@ -219,6 +219,8 @@ Cada consulta real gasta 1 embedding y 1 llamada al modelo; ninguna si la pregun
 
 **Recuperación.** `src/recuperacion.py` busca los 3 fragmentos más cercanos, traduce palabras de turista al vocabulario del corpus ("silla de ruedas" a "movilidad reducida", "perro" a "mascotas"), limita las fichas de oferentes para no saturar el contexto y numera las fuentes. Tras la respuesta, valida que cada cita `[n]` exista y descarta las inventadas.
 
+**Generación.** En la API, la respuesta se genera con una cadena LCEL de LangChain: `ChatPromptTemplate` con el mensaje `("system", reglas)` separado del `("human", <contexto> + pregunta)` (`plantilla_chat` en `src/logging_rag.py`), unido con `|` a `ChatGoogleGenerativeAI`. Los tokens y el costo salen de `usage_metadata`. El modo simulado (`SERVICIO_SIMULADO=1`) y las pruebas usan un modelo falso, sin llamar a Gemini.
+
 **Herramientas.** Fase lunar con Skyfield (sin internet una vez descargadas las efemérides) y nubosidad con Open-Meteo (datos CC BY 4.0, sin clave).
 
 **Seguridad y trazabilidad:**

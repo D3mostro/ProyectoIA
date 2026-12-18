@@ -102,6 +102,14 @@ def preparar_simulado():
     return conectar(embeddings, carpeta), "simulada", enviar_simulado
 
 
+def crear_modelo_chat():
+    """Modelo de chat de LangChain para la cadena de /consulta (el mismo que usa el agente)."""
+    from langchain_google_genai import ChatGoogleGenerativeAI
+
+    # max_retries bajo: con la cuota agotada, mejor un 503 pronto que esperar minutos.
+    return ChatGoogleGenerativeAI(model=MODELO, timeout=30, max_retries=2)
+
+
 def preparar_real(coleccion=None):
     from dotenv import load_dotenv
     from langchain_google_genai import GoogleGenerativeAIEmbeddings
@@ -137,9 +145,10 @@ def main(argv=None, archivo_logs=ARCHIVO_LOGS):
     gasto = "sin API" if args.simulado else f"{len(preguntas)} embeddings + {len(preguntas)} llamadas a {MODELO}"
     print(f"Colección '{nombre}' ({total} chunks), k={args.k}. Gasto: {gasto}.")
     codigo = 0
+    modelo_chat = None if args.simulado else crear_modelo_chat()
     for pregunta in preguntas:
         try:
-            r = ejecutar_servicio(pregunta, vectorstore, args.k, enviar)
+            r = ejecutar_servicio(pregunta, vectorstore, args.k, enviar, modelo_chat=modelo_chat)
         except Exception as error:  # borde del programa: se informa y se sigue con la siguiente
             print(describir_error_api(error))
             codigo = 1
